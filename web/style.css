@@ -276,6 +276,14 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
   font-size: 12px;
   text-underline-offset: 3px;
 }
+.sample-source {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.sample-source[aria-pressed="true"] {
+  color: var(--pine);
+  text-decoration-style: double;
+}
 .credits { color: var(--muted); text-underline-offset: 3px; }
 .credits-page { max-width: 700px; padding-block: 40px; line-height: 1.8; }
 .credits-page h1 { margin-block: 24px; font-size: 34px; }

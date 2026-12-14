@@ -28,6 +28,20 @@ let inputState = "idle";
 let micRequest;
 let micSession;
 let micClock;
+const sampleAudio = new Audio("./assets/Happy_Birthday_Vox-Picta.m4a");
+
+sampleSource.addEventListener("click", (event) => {
+  event.preventDefault();
+  if (sampleAudio.paused) {
+    void sampleAudio.play();
+  } else {
+    sampleAudio.pause();
+  }
+});
+
+sampleAudio.addEventListener("play", () => sampleSource.setAttribute("aria-pressed", "true"));
+sampleAudio.addEventListener("pause", () => sampleSource.setAttribute("aria-pressed", "false"));
+sampleAudio.addEventListener("ended", () => sampleSource.setAttribute("aria-pressed", "false"));
 
 function report(key, error = false) {
   statusKey = key;

@@ -1,252 +1,393 @@
-# Vox Picta
+# 🎨 Vox Picta
 
-**Voice → AI → Painting**
+**Turn your voice into art.**
 
-**Concept initiated: 2026-08-12**
+🎤 Voice → 🧠 Acoustic Intelligence → 🎨 Painting → 🤖 Robotics → 🖌️ Nihonga
 
-Vox Picta is a personal art and research project exploring how the physical and acoustic properties of a human singing voice can be transformed into visual form and, ultimately, into a physical Nihonga painting.
+![Happy Birthday, Vox Picta](web/assets/Happy_Birthday_Vox-Picta.png)
 
-The core idea is not to generate images from lyrics or semantic descriptions of a song.
+*Happy Birthday, Vox Picta! — Generated from the creator's own singing voice.*
 
-Instead, **the singing performance itself is the input**.
+**[🎤 Try Vox Picta](https://sai8951.github.io/vox-picta/)**
 
-Different performances of the same song should therefore be capable of producing different works.
+*Concept initiated: August 12, 2026*  
+*Development resumed: December 12, 2026*
 
----
+Vox Picta is an experimental art and research project that transforms the acoustic characteristics of a human singing voice into a painting.
 
-## Concept
+Not the lyrics. Not the meaning of the song.
 
-A human voice exists in time and disappears as soon as it is produced.
+**Your voice. Your performance. Your painting.**
 
-Vox Picta explores whether the characteristics of a single, transient vocal performance can be translated into a persistent physical object.
+Even when two people sing the same song, their paintings can be entirely different. Even two performances by the same person can leave different visual traces.
 
-The long-term system is envisioned as:
-
-**Human singing voice**
-→ **acoustic analysis**
-→ **AI / computational interpretation**
-→ **visual representation**
-→ **robotic brush control**
-→ **physical Nihonga**
-
-The final work may therefore contain several very different temporal scales:
-
-* the transient duration of a vocal performance,
-* the rapid computation of an AI system,
-* the physical movement of a robotic painter,
-* and the slow processes of pigment deposition, drying, layering, and material change in Nihonga.
+The ultimate goal is to transform a fleeting human voice into a physical Japanese painting (*Nihonga*, 日本画), created by a robotic painter using traditional materials.
 
 ---
 
-## Acoustic Input
+## 🎤 Try Vox Picta
 
-Potential features extracted directly from recorded singing include:
+**[Launch Vox Picta](https://sai8951.github.io/vox-picta/)**
 
-* fundamental frequency (F0) and pitch contour
-* amplitude and RMS envelope
-* spectral features such as spectral centroid
-* harmonic structure
-* vibrato characteristics
-* onset and rhythmic structure
-* phrase boundaries and silence
-* timbral representations such as MFCCs
+No installation required. Open the browser app on your computer or smartphone.
 
-The intention is to preserve information about **how something was sung**, rather than merely what was sung.
+- 🎙️ Sing directly into your microphone.
+- 🎵 Choose an existing audio recording.
+- 🎬 Import a singing video.
+- 🎨 Watch your voice become a painting.
+- 🖼️ Save your artwork as a 1600 × 900 PNG.
 
----
+The interface is available in English and Japanese.
 
-## Visual / Material Mapping
+For the best experience, start with an unaccompanied vocal performance. You do not need to sing an entire song. Even a single sustained note can become a painting.
 
-Acoustic and learned representations may eventually control parameters such as:
+You do not have to be a professional singer. Your voice is the material.
 
-* composition
-* brush trajectory
-* stroke direction
-* stroke density
-* brush speed
-* brush pressure
-* pigment and color selection
-* mineral pigment particle size
-* layering
-* negative space
+### 🔒 Your voice stays yours
 
-The mapping does not necessarily need to be fully learned by a generative model.
+Audio processing and image generation take place locally on your device.
 
-Early versions may deliberately use deterministic mappings between measurable vocal features and visual parameters in order to make the transformation interpretable.
+- No audio or video uploads.
+- No server-side storage of your recordings.
+- No account required.
+- Microphone recordings are processed temporarily in memory.
+- Only the generated artwork is downloaded.
 
 ---
 
-## Development Roadmap
+## 🎂 Happy Birthday, Vox Picta!
 
-### Phase 1 — Voice → PNG
+The project's demonstration recording is a performance of *Happy Birthday to You*, sung by the creator of Vox Picta herself.
 
-Create a minimal system that takes a recorded vocal performance as input, extracts acoustic features, and produces a digital image.
+A birthday song for a project that turns singing into art.
 
-The first implementation may use deterministic mappings from acoustic features to visual parameters rather than a large generative model.
+Try singing the same song in your own voice, or sing it twice with different dynamics, phrasing, and expression.
 
-The visual goal is a painting inspired by the experience of hearing music with synesthesia. A singer should be able to recognize something of their own performance in the painting and feel delighted by it. A spirited performance might suggest primary colors and paint splatter. A quiet take might suggest softer edges, gentler colors, and a calmer surface.
-
-### Phase 2 — AI → Human Nihonga
-
-Translate digitally generated images into physical Nihonga paintings by hand.
-
-Rather than simply reproducing the generated image, document how the digital representation must be interpreted and transformed according to the physical behavior of Nihonga materials.
-
-This phase can begin to expose the gap between a computational image and a physical painting.
-
-### Phase 3 — Painting Behavior Acquisition
-
-Record painting behavior during human Nihonga production.
-
-Possible measurements include:
-
-* brush-tip trajectory
-* brush angle
-* brush pressure
-* movement speed
-* stroke duration
-* pigment loading and related material operations
-
-These observations may later provide training or control data for robotic painting.
-
-### Phase 4 — Robotic Painting
-
-Develop robotic brush control capable of physically producing paintings.
-
-Potential technical components include:
-
-* robotic arm control
-* kinematics
-* trajectory planning
-* force / pressure sensing
-* ROS 2 or equivalent robotic control infrastructure
-
-### Phase 5 — Voice → Physical Nihonga
-
-Integrate the entire system:
-
-**Voice → AI → Robot → Nihonga**
-
-A future closed-loop system may use camera feedback to observe the developing painting and adapt subsequent strokes according to physical properties such as pigment deposition, color, bleeding, surface state, and drying.
+What will your voice look like?
 
 ---
 
-## Artistic Principle
+## 🌈 Artistic Concept
 
-Vox Picta treats a vocal performance not merely as sound to be illustrated, but as a source of measurable structure that can be translated across media.
+What would your singing voice look like if you could see it?
 
-The goal is not:
+Vox Picta is inspired by the idea of experiencing music through visual sensations, as in synesthesia.
 
-**song → picture**
+A spirited performance might evoke vivid colors and energetic brushstrokes. A quiet performance might suggest softer edges, delicate colors, and generous negative space.
 
-but rather:
+The aim is not to produce a scientific plot disguised as a painting, nor to ask a generative AI model to illustrate a song.
 
-**a particular physical act of singing → a particular physical act of painting**
+Instead, Vox Picta explores how measurable properties of sound can become the building blocks of artistic expression.
 
-A performance that exists only once in time can thereby leave a material trace.
+The singer should be able to discover something of their own performance in the resulting artwork — and, above all, enjoy that discovery.
 
----
+A voice exists only for a moment.
 
-## Current Status
-
-**2026-08-12**
-
-Concept documentation only.
-
-No implementation has been started in this repository.
-
-The immediate purpose of this repository is to document the concept and its proposed technical and artistic development path as of the date above.
-
-Implementation, public release, publication, exhibition, and intellectual-property strategy will be considered separately.
+A painting can remain long after the voice has disappeared.
 
 ---
 
-## Phase 1 MVP — Run Voice → PNG
+## 🔬 From Sound to Brushstrokes
 
-Use an audio or video recording of a single singing voice. SoundFile reads WAV, FLAC, and Ogg Vorbis. FFmpeg handles MP4, MOV, M4A, M4V, MKV, WebM, 3GP, AVI, and OGV. [SoundFile](https://python-soundfile.readthedocs.io/en/latest/) · [FFmpeg](https://ffmpeg.org/ffmpeg.html#Stream-selection)
+Vox Picta analyzes the physical characteristics of a vocal performance and translates them into visual gestures.
 
-Run these commands from the repository root with Miniconda installed.
+### Acoustic features
+
+The current implementation primarily uses:
+
+- Fundamental frequency (F0)
+- RMS amplitude
+- Spectral centroid
+- Temporal structure
+- Voiced and unvoiced regions
+
+Future experiments may incorporate:
+
+- Vibrato characteristics
+- Harmonic structure
+- Onset and rhythmic structure
+- Phrase boundaries
+- MFCCs and other timbral representations
+
+### Visual mapping
+
+| Acoustic property | Visual expression |
+| --- | --- |
+| Time | Spatial arrangement and layering |
+| Pitch | Pigment family and brush direction |
+| Pitch movement | Brushstroke curvature |
+| Dynamics | Stroke width, length, and opacity |
+| Spectral centroid | Pigment shades and contrasting accents |
+| Unvoiced regions | Breaks between brush gestures |
+
+The renderer combines curved brush gestures, translucent washes, pigment grain, bristle textures, and a paper-like surface.
+
+The mapping is an artistic interpretation rather than a claim that sound has an objectively correct visual representation.
+
+The current system uses deterministic computational mappings. A large generative AI model is not required to create the artwork.
+
+---
+
+## 🖌️ Why Nihonga?
+
+Nihonga is a Japanese painting practice that makes use of materials such as:
+
+- **Iwa-enogu (岩絵具)** — mineral pigments
+- **Nikawa (膠)** — animal glue
+- **Washi (和紙)** — Japanese paper
+
+Mineral pigment particle size, brush pressure, water content, layering, and drying all contribute to the appearance of a physical painting.
+
+These properties offer possibilities that cannot be fully represented by digital pixels alone.
+
+Vox Picta ultimately aims to connect the acoustic properties of a human voice with these physical properties of painting.
+
+The final artwork may bring together several very different timescales:
+
+- The fleeting duration of a human vocal performance.
+- The rapid computation of a machine.
+- The physical movement of a robotic brush.
+- The gradual deposition and drying of mineral pigments.
+
+A single performance, translated across sound, computation, motion, and matter.
+
+---
+
+## 🚀 Development Roadmap
+
+### 🎨 Phase 1 — Voice → Digital Painting
+
+**Working prototype — December 2026**
+
+- [x] Audio file input
+- [x] Video audio extraction
+- [x] Acoustic feature extraction
+- [x] Feature-to-visual mapping
+- [x] PNG rendering
+- [x] Command-line interface
+- [x] Browser application
+- [x] Microphone recording
+- [x] English and Japanese interfaces
+- [ ] Further exploration of vocal source separation
+- [ ] Refinement of artistic mappings
+- [ ] Continued exploration of different singing styles
+
+### 🖌️ Phase 2 — Digital Painting → Human Nihonga
+
+Translate digitally generated artworks into physical Nihonga paintings by hand.
+
+Rather than simply copying the digital image, explore how its visual elements can be interpreted through traditional painting materials.
+
+Document the artistic decisions and material transformations involved.
+
+### 📐 Phase 3 — Painting Behavior Acquisition
+
+Capture the creator's own painting movements and material operations.
+
+Potential measurements include:
+
+- Brush-tip trajectory
+- Brush angle
+- Brush pressure
+- Movement speed
+- Stroke duration
+- Pigment loading
+
+These observations may eventually provide training or control data for a robotic painter.
+
+### 🤖 Phase 4 — Robotic Painting
+
+Develop a robotic system capable of manipulating a brush and creating physical paintings.
+
+Potential technologies include:
+
+- ROS 2
+- Robot kinematics
+- Trajectory planning
+- Force and pressure sensing
+- Computer vision
+
+### 🌏 Phase 5 — Voice → Physical Nihonga
+
+Integrate the complete system.
+
+**Human singing voice → Acoustic analysis → AI → Robotic brush control → Physical Nihonga**
+
+A future closed-loop system may observe pigment deposition, color, bleeding, and drying through camera feedback and adapt subsequent brushstrokes accordingly.
+
+---
+
+## 🧠 Research Directions
+
+Vox Picta also serves as an experimental platform for exploring questions at the intersection of acoustic analysis, computational art, human creativity, and robotics.
+
+- How can differences between vocal performances be preserved in visual representations?
+- Which acoustic features contribute most strongly to perceived visual expression?
+- How can computational painting instructions be translated into physical brush movements?
+- Can human painting behavior inform robotic painting?
+- How can a robotic painter adapt to the changing physical properties of traditional painting materials?
+
+These are open questions rather than claims about the capabilities of the current prototype.
+
+---
+
+## 🛠️ Technical Overview
+
+Vox Picta separates audio acquisition, acoustic analysis, visual mapping, rendering, and output management.
+
+This separation allows different audio sources to share the same processing pipeline and makes it possible to explore alternative rendering systems in the future.
+
+### Python edition
+
+- Python
+- NumPy
+- librosa / pYIN
+- SoundFile
+- FFmpeg
+- Pillow
+- python-sounddevice (optional microphone recording)
+- pytest
+
+### Browser edition
+
+- Web Audio API
+- Web Workers
+- Pyodide / WebAssembly
+- NumPy-based YIN pitch estimation
+- FFmpeg WebAssembly
+- GitHub Pages
+
+The browser edition reuses the Python brush mapping and rendering implementation.
+
+The Python CLI uses pYIN, while the browser edition uses YIN. Consequently, their pitch estimates and generated artworks may differ.
+
+---
+
+## 💻 Run Locally
+
+### Set up the Python environment
 
 ```sh
 conda env create --file environment.yml
 conda run -n voxpicta python -m pip install --no-index --no-deps --no-build-isolation -e .
-conda run -n voxpicta vox-picta recordings/take.wav outputs/take.png
-conda run -n voxpicta vox-picta recordings/take.mov outputs/take-from-video.png
-conda run -n voxpicta python -m pytest -q
 ```
 
-The CLI creates the output directory as needed. Use a fresh PNG path for each run. A silent recording or a recording with no detected voiced frames produces a blank canvas and a message. A missing, unreadable, or empty input returns a nonzero exit status. Recordings and generated PNGs are ignored by Git.
+### Generate a painting from an audio file
 
-The file-to-PNG check used two unaccompanied performances from Wikimedia Commons. [Breves dies hominis](https://commons.wikimedia.org/wiki/File:Breves_dies_hominis.ogg) was performed by Makemi, and [Twinkle Twinkle Little Star](https://commons.wikimedia.org/wiki/File:Twinkle_Twinkle_Little_Star_-_sung_with_full_lyrics.ogg) by Dcoetzee.
+```sh
+conda run -n voxpicta vox-picta recordings/take.wav outputs/take.png
+```
 
-### Video input
+### Generate a painting from a video
 
-Vox Picta decodes the first audio track locally and sends those samples through the audio pipeline. Video frames play no role in the artwork. A video without an audio track returns an error. If the chosen track contains voice and accompaniment, the analysis receives their mix. A separately isolated vocal stem can be passed in as an audio file. [Spleeter](https://github.com/deezer/spleeter)
+```sh
+conda run -n voxpicta vox-picta recordings/take.mov outputs/take-from-video.png
+```
 
-The Conda environment includes FFmpeg. If `ffmpeg` is missing from an existing `voxpicta` environment, install it with `conda install -n voxpicta conda-forge::ffmpeg`.
+Only the audio track is used. Video frames do not contribute to the artwork.
 
-The GitHub Pages edition also accepts local video files. See [Browser edition](#browser-edition--github-pages) for the local preview and publishing steps.
-
-### Optional microphone recording
-
-Install [python-sounddevice](https://anaconda.org/conda-forge/python-sounddevice) into the same Conda environment, then begin singing when the terminal opens the default microphone.
+### Record directly from a microphone
 
 ```sh
 conda install -n voxpicta --override-channels -c conda-forge 'python-sounddevice>=0.5,<0.6'
+
 conda run --no-capture-output -n voxpicta vox-picta --record 10 outputs/live.png
 ```
 
-On macOS, grant microphone access to the terminal if prompted. Recording runs for the requested number of whole seconds. The captured samples are processed in memory through the same analysis and rendering pipeline as file input. To keep a reusable take, use an audio recorder and pass the saved file to the CLI.
+Grant microphone access if prompted.
 
-### How the image is made
+### Run tests
 
-`audio.py` reads samples. `features.py` analyzes them after channel averaging and resampling to 22.05 kHz. [librosa](https://librosa.org/doc/0.11.0/generated/librosa.pyin.html) measures pYIN F0, RMS, and spectral centroid on centered 2,048-sample windows, with a 256-sample hop (about 11.6 ms). The feature record keeps time in seconds, frequencies in Hz, and RMS in the audio signal's units. F0 is `NaN` below the −60 dBFS RMS threshold or when pYIN marks a frame unvoiced. The first pitched analysis may take longer while Numba compiles its kernels.
+```sh
+conda run -n voxpicta python -m pytest -q
+```
 
-`mapping.py` groups voiced frames into curved brush gestures. `render.py` layers translucent washes, pigment grain, and bristle lines on textured paper. `output.py` saves the 1600 × 900 PNG. [Pillow ImageDraw](https://pillow.readthedocs.io/en/stable/reference/ImageDraw.html)
-
-| Measurement | Visual effect |
-| --- | --- |
-| Time | Placement and layering along an off-center spiral |
-| F0 | Register sets the base pigment family and brush direction. Pitch movement changes the curvature of each gesture. |
-| RMS | Width, length, and opacity over a 36 dB range ending at the recording's 95th-percentile voiced RMS in dB |
-| Spectral centroid | Local pigment shade and contrasting accents, scaled to the recording's voiced centroid range |
-| Missing F0 | A break between gestures |
-
-Time, brush strength, and spectral shading are relative to each take. The original measurements remain available in `AcousticFeatures` for comparisons. Microphone gain, distance, and room acoustics can affect the measurements. pYIN can make octave or voicing errors, especially in noisy or accompanied recordings. The mapping and PNG rendering are deterministic within the same software environment. For an experiment that needs an exact package snapshot on the same platform, save `conda list -n voxpicta --explicit` alongside its outputs.
-
----
-
-## Browser edition — GitHub Pages
-
-Open the site on a phone or computer, select a recording, and save the resulting 1600 × 900 PNG. On a computer, you can also drag a file onto the picker. The site supports MP4, MOV, M4V, WebM, MKV, 3GP, WAV, MP3, M4A, FLAC, and OGG, depending on the codec. Choose a recording with a single voice for the most interpretable result.
-
-To record directly, select **Sing into your mic**, allow microphone access in your browser, sing, then select **Stop and make art**. The browser processes the audio in memory on your device and discards it after making the picture. The save button downloads the PNG. Microphone access is available on the HTTPS site and the localhost preview. [Browser microphone access](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
-
-On iPhone, use **Share → Save to Files** in Voice Memos and choose the exported M4A in Vox Picta. On a Pixel, use **Share → File → Audio** in Recorder and save the audio file to your device. The export options vary across Android recording apps. [Apple Voice Memos](https://support.apple.com/en-ca/guide/iphone/iph831c37815/27/ios/27) · [Pixel Recorder](https://support.google.com/pixelphone/answer/16267696?hl=en)
-
-There is no fixed minimum duration. A held note of about one second is a good first input. The browser edition outputs a single PNG labeled **無音** or **No sound detected** for recordings below the silence threshold and videos with no audio track.
-
-Use **日 / En** in the top-right corner to switch the interface between Japanese and English. The browser's language sets the initial choice, and your selection is remembered on that browser.
-
-The app reads the selected file with the browser's File API. Web Audio handles decoding when available. Otherwise the browser downloads the pinned single-threaded FFmpeg WebAssembly decoder and extracts the first audio track locally. The audio samples stay in memory on the device. The background worker loads a compressed Pyodide WebAssembly payload in browsers with gzip stream support and reuses the loaded engine for successive recordings within 45 seconds. It runs the existing brush mapping and renderer with a NumPy implementation of YIN. The CLI uses pYIN, which can give a different pitch contour and fine details in the resulting image. [Web Audio](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData) · [ffmpeg.wasm](https://ffmpegwasm.netlify.app/docs/overview/) · [Pyodide](https://pyodide.org/en/0.28.3/usage/downloading-and-deploying.html)
-
-### Preview locally
-
-Build the static site with Python 3.13 and serve the generated directory over HTTP. The build downloads pinned browser libraries and packages the shared Python source in `dist/`. The first use of the fallback decoder also needs an internet connection for its WebAssembly download.
+### Build and preview the browser edition
 
 ```sh
 conda run -n voxpicta python scripts/build_pages.py
+
 conda run --no-capture-output -n voxpicta python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [the local preview](http://127.0.0.1:8000/). Select a recording, wait for the preview, then choose **PNGを保存**.
+Open http://127.0.0.1:8000/ in your browser.
 
-### Publish to GitHub Pages
+### Deploy to GitHub Pages
 
-Select **GitHub Actions** as the publishing source in the repository's **Settings → Pages**. Push the source files to `main` or run **Deploy Vox Picta to GitHub Pages** manually from the Actions tab. The workflow publishes `dist/`. The project site can run under the repository's URL path. Pages availability for private repositories depends on the GitHub plan. [Publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+Select **GitHub Actions** as the publishing source under **Settings → Pages**.
+
+Push the source files to `main` or manually run the **Deploy Vox Picta to GitHub Pages** workflow.
+
+The workflow publishes the generated `dist/` directory.
 
 ---
 
-## Author
+## ⚙️ Implementation Notes
 
-An independent project combining AI engineering, acoustic analysis, robotics, and Nihonga practice.
+The Python acoustic analysis pipeline resamples audio to 22.05 kHz and uses centered 2,048-sample windows with a 256-sample hop.
+
+Original acoustic measurements are retained separately from their normalized visual representations.
+
+The current implementation uses relative scaling for several visual parameters. Recording conditions, microphone gain, room acoustics, and pitch estimation errors can therefore influence the resulting artwork.
+
+Accompaniment may also affect the analysis. Vocal source separation is an area of ongoing exploration.
+
+The current mapping and rendering are deterministic within the same software environment.
+
+For exact experimental reproducibility, retain the input recording, software configuration, and dependency versions.
+
+---
+
+## 📚 Project History
+
+| Date | Milestone |
+| --- | --- |
+| 2026-08-12 | Initial concept documented in a private GitHub repository |
+| 2026-12-12 | Development resumed |
+| 2026-12-14 | Working browser prototype with microphone recording and PNG generation |
+
+The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
+
+---
+
+## 👩‍🎨 About the Creator
+
+Vox Picta is an independent project by **Sai**.
+
+I am a former cell biologist, an AI engineer specializing in medical imaging, an illustrator, and a Nihonga painter.
+
+- 🎓 PhD in Life Sciences — Kyoto University
+- 🔬 Former researcher in life sciences
+- 💻 AI engineer and medical imaging specialist
+- 🎨 BA in Art, specializing in Nihonga — Kyoto University of the Arts
+- 🎹 Classical piano from the age of 3 to 19
+- 🎤 Currently studying vocal performance
+
+Vox Picta brings together disciplines that have been part of my life for many years: science, computation, visual art, and music.
+
+It is a personal exploration of what becomes possible when these disciplines are allowed to meet.
+
+---
+
+## 📖 Technical References
+
+- [librosa](https://librosa.org/)
+- [SoundFile](https://python-soundfile.readthedocs.io/en/latest/)
+- [FFmpeg](https://ffmpeg.org/)
+- [Pillow](https://pillow.readthedocs.io/)
+- [Pyodide](https://pyodide.org/)
+- [ffmpeg.wasm](https://ffmpegwasm.netlify.app/)
+- [Spleeter](https://github.com/deezer/spleeter)
+- [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
+
+---
+
+## 📜 Copyright
+
+The demonstration vocal recording is performed by the creator of Vox Picta.
+
+The rights to the creator's vocal recordings and original artworks are separate from any software license applied to the source code.
+
+---
+
+*Vox Picta — a voice made visible.*
