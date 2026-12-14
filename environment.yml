@@ -1,0 +1,14 @@
+name: voxpicta
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.13
+  - ffmpeg
+  - librosa=0.11
+  - numpy>=2,<3
+  - pillow>=12,<14
+  - pysoundfile>=0.13.1,<0.15
+  - pytest>=8,<10
+  - setuptools>=77
+  - pip

@@ -1,0 +1,101 @@
+"""Build the static Vox Picta site with pinned browser dependencies."""
+
+import gzip
+import hashlib
+import json
+import shutil
+import tarfile
+from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
+from pathlib import Path
+from urllib.request import urlopen
+from zipfile import ZIP_DEFLATED, ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "dist"
+CACHE = ROOT / "build" / "pages-runtime"
+PYODIDE_VERSION = "0.28.3"
+PYODIDE_URL = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE_VERSION}/full/"
+PYODIDE_LICENSE = f"https://raw.githubusercontent.com/pyodide/pyodide/{PYODIDE_VERSION}/LICENSE"
+PYODIDE_FILES = (
+    "pyodide.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json",
+)
+FFMPEG_VERSION = "0.12.15"
+FFMPEG_URL = f"https://registry.npmjs.org/@ffmpeg/ffmpeg/-/ffmpeg-{FFMPEG_VERSION}.tgz"
+FFMPEG_LICENSE = "https://raw.githubusercontent.com/ffmpegwasm/ffmpeg.wasm/v12.15/LICENSE"
+BROWSER_MODULES = ("__init__", "measurements", "browser_features", "mapping", "render")
+
+
+def download(url: str) -> bytes:
+    with urlopen(url, timeout=90) as response:
+        return response.read()
+
+
+def cached_download(url: str, destination: Path) -> Path:
+    if not destination.is_file():
+        destination.write_bytes(download(url))
+    return destination
+
+
+def fetch_pyodide(directory: Path, name: str, checksum: str | None = None) -> None:
+    destination = directory / name
+    if destination.is_file():
+        if checksum is None or hashlib.sha256(destination.read_bytes()).hexdigest() == checksum:
+            return
+    data = download(PYODIDE_URL + name)
+    if checksum is not None and hashlib.sha256(data).hexdigest() != checksum:
+        raise ValueError(f"Checksum mismatch for {name}")
+    destination.write_bytes(data)
+
+
+def build_pyodide() -> None:
+    cache = CACHE / f"pyodide-{PYODIDE_VERSION}"
+    cache.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=5) as workers:
+        list(workers.map(lambda name: fetch_pyodide(cache, name), PYODIDE_FILES))
+        packages = json.loads((cache / "pyodide-lock.json").read_text())["packages"]
+        selected = set()
+        pending = ["numpy", "pillow"]
+        while pending:
+            name = pending.pop()
+            if name not in selected:
+                selected.add(name)
+                pending.extend(packages[name]["depends"])
+        wheels = [(packages[name]["file_name"], packages[name]["sha256"]) for name in selected]
+        list(workers.map(lambda wheel: fetch_pyodide(cache, *wheel), wheels))
+    cached_download(PYODIDE_LICENSE, cache / "LICENSE")
+    # Include a compressed payload for static hosts that serve WebAssembly as-is.
+    compressed_wasm = cache / "pyodide.asm.wasm.gz"
+    if not compressed_wasm.is_file():
+        wasm = (cache / "pyodide.asm.wasm").read_bytes()
+        compressed_wasm.write_bytes(gzip.compress(wasm, compresslevel=6, mtime=0))
+    shutil.copytree(cache, DIST / "runtime" / "pyodide", dirs_exist_ok=True)
+
+
+def build_ffmpeg_wrapper() -> None:
+    cache = cached_download(FFMPEG_URL, CACHE / f"ffmpeg-{FFMPEG_VERSION}.tgz")
+    destination = DIST / "runtime" / "ffmpeg"
+    destination.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(fileobj=BytesIO(cache.read_bytes()), mode="r:gz") as archive:
+        for member in archive.getmembers():
+            path = Path(member.name)
+            if member.isfile() and path.parent == Path("package/dist/esm") and path.suffix == ".js":
+                with archive.extractfile(member) as source:
+                    (destination / path.name).write_bytes(source.read())
+    notice = cached_download(FFMPEG_LICENSE, CACHE / f"ffmpeg-{FFMPEG_VERSION}-LICENSE")
+    shutil.copyfile(notice, destination / "LICENSE")
+
+
+def main() -> None:
+    shutil.copytree(ROOT / "web", DIST, dirs_exist_ok=True)
+    build_pyodide()
+    build_ffmpeg_wrapper()
+    with ZipFile(DIST / "runtime" / "vox-picta.zip", "w", ZIP_DEFLATED) as bundle:
+        for module in BROWSER_MODULES:
+            name = f"vox_picta/{module}.py"
+            bundle.write(ROOT / "src" / name, arcname=name)
+    print(f"Built {DIST}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vox-picta"
+version = "0.1.0"
+description = "Render acoustic features of a vocal performance as a PNG."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "librosa>=0.11,<0.12",
+    "numpy>=2,<3",
+    "Pillow>=12,<14",
+    "soundfile>=0.13.1,<0.15",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+vox-picta = "vox_picta.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
