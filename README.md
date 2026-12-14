@@ -304,6 +304,8 @@ conda run -n voxpicta python -m pytest -q
 
 ### Build and preview the browser edition
 
+Do not serve `web/` directly. The browser runtime dependencies are generated in `dist/` during the build.
+
 ```sh
 conda run -n voxpicta python scripts/build_pages.py
 
