@@ -32,11 +32,11 @@
       <p class="lede" data-i18n="introduction">歌唱動画や音声から、声の高さ、強弱、響きを色と筆跡に変えます。</p>
 
       <div id="drop-zone" class="drop-zone">
-        <input id="recording" type="file" accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.mkv,.3gp,.wav,.mp3,.m4a,.flac,.ogg" hidden>
         <div class="input-actions">
-          <button id="choose" class="button choose" type="button" aria-describedby="input-hint local-file-note">
+          <label id="choose" class="button choose" for="recording" aria-disabled="false">
+            <input id="recording" class="file-input" type="file" accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.mkv,.3gp,.wav,.mp3,.m4a,.flac,.ogg" aria-describedby="input-hint local-file-note">
             <span class="plus" aria-hidden="true">+</span> <span data-i18n="pickRecording">動画・音声を選ぶ</span>
-          </button>
+          </label>
           <button id="record-mic" class="button record-mic" type="button" aria-describedby="mic-privacy-note local-file-note">
             <span class="record-dot" aria-hidden="true"></span><span id="mic-label" data-i18n="startMic">マイクで歌う</span>
           </button>

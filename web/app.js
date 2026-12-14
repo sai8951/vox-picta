@@ -52,7 +52,8 @@ function report(key, error = false) {
 
 function setInputState(state) {
   inputState = state;
-  choose.disabled = state !== "idle";
+  fileInput.disabled = state !== "idle";
+  choose.setAttribute("aria-disabled", String(fileInput.disabled));
   recordMic.disabled = state === "processing" || state === "stopping";
   recordMic.dataset.active = String(state === "recording");
   micTime.hidden = state !== "recording";
@@ -134,7 +135,7 @@ function render(samples) {
 }
 
 async function makeArtwork(file, recordingTitle) {
-  if (!file || choose.disabled) return;
+  if (!file || fileInput.disabled) return;
   const title = recordingTitle ?? (file.name.replace(/\.[^.]+$/u, "") || "Vox Picta");
   setInputState("processing");
   spinner.hidden = false;
@@ -225,7 +226,6 @@ document.addEventListener(LANGUAGE_CHANGE, () => {
   if (art.dataset.i18nAlt === "silentAlt") showSilence();
 });
 
-choose.addEventListener("click", () => fileInput.click());
 recordMic.addEventListener("click", () => void toggleMicrophone());
 fileInput.addEventListener("change", () => {
   const file = fileInput.files[0];
@@ -234,7 +234,7 @@ fileInput.addEventListener("change", () => {
 });
 dropZone.addEventListener("dragover", (event) => {
   event.preventDefault();
-  if (choose.disabled) return;
+  if (fileInput.disabled) return;
   event.dataTransfer.dropEffect = "copy";
   dropZone.classList.add("is-dragover");
 });

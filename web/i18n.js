@@ -190,7 +190,9 @@ window.voxPictaLanguage = (() => {
   updateLanguage();
 
   if (location.protocol === "file:") {
-    for (const button of document.querySelectorAll("#choose, #record-mic")) button.disabled = true;
+    document.querySelector("#recording").disabled = true;
+    document.querySelector("#choose").setAttribute("aria-disabled", "true");
+    document.querySelector("#record-mic").disabled = true;
   }
 
   return { LANGUAGE_CHANGE, text };
