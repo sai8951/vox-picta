@@ -91,9 +91,18 @@
       </div>
       <figcaption class="art-caption">
         <div class="caption-text">
-          <p id="art-title" class="art-title" lang="en">Happy Birthday Vox-Picta</p>
+          <p id="sample-title" class="art-title" lang="en">Happy Birthday Vox-Picta</p>
           <a id="sample-source" class="caption-detail sample-source" href="./assets/Happy_Birthday_Vox-Picta.m4a" data-i18n="sampleArtist" aria-pressed="false">歌唱 斎藤さい (sai8951)</a>
-          <p id="art-details" class="caption-detail" hidden></p>
+          <label id="filename" class="art-title filename" hidden>
+            <span class="title-stem">
+              <input id="art-title" type="text" maxlength="251" size="1" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="保存する作品名（拡張子を除く）" data-i18n-label="editTitle">
+            </span>
+            <span class="extension" aria-hidden="true">.png</span>
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m4 16-1 5 5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16Z M15 5l4 4 M4 16l4 4"/>
+            </svg>
+          </label>
+          <p id="art-details" class="caption-detail" hidden>1600 × 900 (px)</p>
         </div>
         <a id="save" class="button save" download hidden><span data-i18n="savePng">PNGを保存</span> <span aria-hidden="true">↓</span></a>
       </figcaption>
