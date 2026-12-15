@@ -19,6 +19,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("input", type=Path, nargs="?", help="Audio or video file to analyze")
     parser.add_argument("output", type=Path, help="Path for the new PNG file")
     parser.add_argument("--record", type=int, metavar="SECONDS", help="Record the default microphone")
+    parser.add_argument("--split", action="store_true",
+                        help="Separate vocals with local Spleeter 2stems before analysis (experimental)")
     parser.add_argument("--debug-json", type=Path)
     parser.add_argument("--layout", choices=("sweep", "phrase", "field", "spiral", "current"), default=Style.layout)
     parser.add_argument("--palette", choices=("iwa", "hue", "mineral"), default=Style.palette)
@@ -53,6 +55,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 flush=True,
             )
             blocks = microphone_blocks(args.record)
+        if args.split:
+            from .separation import vocal_blocks
+            blocks = vocal_blocks(blocks, microphone=args.record is not None)
         session = None
         for rate, block in blocks:
             if session is None:
@@ -67,7 +72,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         session.timings["render_png"] = perf_counter()-start
         if args.debug_json:
             with args.debug_json.open("x") as output:
-                output.writelines(trace_parts(features, composition, session.timings, style))
+                output.writelines(trace_parts(features, composition, session.timings, style,
+                                              separation="spleeter:2stems" if args.split else None))
     except (ValueError, OSError) as error:
         parser.exit(1, f"vox-picta: {error}\n")
     except KeyboardInterrupt:

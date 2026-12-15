@@ -42,3 +42,6 @@ vox-picta*.json
 # Public demo assets
 !/web/assets/Happy_Birthday_Vox-Picta.png
 !/web/assets/Happy_Birthday_Vox-Picta.m4a
+
+# Optional local separation weights
+/pretrained_models/

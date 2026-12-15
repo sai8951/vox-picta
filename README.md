@@ -31,7 +31,7 @@ The ultimate goal is to transform a fleeting human voice into a physical Japanes
 | --- | --- | --- | --- |
 | [Try Vox Picta](#try-vox-picta) | [Development Roadmap](#development-roadmap) | [Technical Overview](#technical-overview) | [About the Creator](#about-the-creator) |
 | [Play with Your Voice](#play-with-your-voice) | [Research Directions](#research-directions) | [Run Locally](#run-locally) | [Project History](#project-history) |
-| [Happy Birthday!](#happy-birthday-vox-picta) | |  | [Technical References](#technical-references) |
+| [Happy Birthday!](#happy-birthday-vox-picta) | | [Vocal Source Separation](#optional-vocal-source-separation) | [Technical References](#technical-references) |
 | [Artistic Concept](#artistic-concept) | | | [Copyright](#copyright) |
 | [From Sound to Brushstrokes](#from-sound-to-brushstrokes) | | | |
 | [Why Nihonga?](#why-nihonga) | | | |
@@ -56,7 +56,7 @@ The interface is available in English and Japanese.
 
 Pick a song you love, or just make a sound and see what happens. You might surprise yourself.
 
-An unaccompanied voice makes it easier to see the gestures of the singer. With a band or a backing track, the instruments can leave their own traces in the painting. Vocal source separation is not included in this edition.
+An unaccompanied voice makes it easier to see the gestures of the singer. With a band or a backing track, the instruments can leave their own traces in the painting. The browser paints from the full mix. The [local CLI](#optional-vocal-source-separation) can also paint from the extracted voice.
 
 You do not have to be a professional singer. Your voice is the material.
 
@@ -204,7 +204,8 @@ A single performance, translated across sound, computation, motion, and matter.
 - [x] One gesture per detected vocal event, including dots and splashes
 - [x] Pitch contours, vibrato, timbre-sensitive layering, and unpitched whispers
 - [x] Deterministic composition guided by phrasing and dynamics
-- [ ] Explore optional vocal source separation, especially for delicate voices and dense accompaniment
+- [x] Experimental vocal separation with Spleeter (local CLI only)
+- [ ] Further exploration of vocal source separation, especially for delicate voices and dense accompaniment
 - [ ] Refinement of artistic mappings
 - [ ] Continued exploration of different singing styles
 
@@ -302,6 +303,8 @@ Composition and pigment textures are deterministic for the same decoded samples,
 
 ### Set up the Python environment
 
+The standard setup works without Spleeter. For [optional vocal separation](#optional-vocal-source-separation), add the separate Spleeter environment after completing these steps.
+
 Install [Conda](https://docs.conda.io/projects/conda/en/stable/user-guide/install/index.html) and open a terminal in the repository root. The examples use a macOS or Linux shell. The main environment includes Python 3.13, NumPy, Pillow, SoundFile, and FFmpeg.
 
 ```sh
@@ -338,6 +341,114 @@ conda run --no-capture-output -n voxpicta vox-picta --record 10 outputs/live.png
 
 Grant microphone access if prompted. The CLI normally analyzes blocks as you record.
 
+<a name="optional-vocal-source-separation"></a>
+
+### Optional Vocal Source Separation
+
+**Local CLI only · Experimental · Off by default.** The `--split` option uses [Deezer’s Spleeter](https://github.com/deezer/spleeter) to estimate a vocal track before painting. Separation is unavailable in both the hosted app and locally served browser builds.
+
+A painting of the **full mix** can hold the sound of a room, a chord swelling under a vowel, or the pulse of the accompaniment. A painting of the **extracted voice** can bring the singer’s phrasing back into focus when instruments are loud. Separation can also take away breath, rasp, or the fragile end of a note. Both paintings are interpretations of the same performance.
+
+In one experiment, adding synthetic chords and percussion about 6 dB louder than the *Happy Birthday* vocal changed the painting from 23 marks to 47. Separating the voice yielded 28. In a separate test, a soft, breathy synthetic voice left 11 marks before separation and none afterward. A detail the model filters out may be the very thing you want to paint.
+
+#### Set up the separation worker
+
+<details>
+<summary>Create the isolated Spleeter environment</summary>
+
+Complete the main setup first. Spleeter runs in a separate process with its own Python interpreter. These commands target the legacy versions used for the experiment. Keep them isolated from the Python 3.13 environment. Availability of older packages depends on your platform.
+
+```sh
+conda create -n vox-spleeter --override-channels -c conda-forge python=3.8.20 pip
+conda run -n vox-spleeter python -m pip install \
+  "spleeter==2.3.2" "tensorflow==2.13.0" "librosa==0.8.1" \
+  "numpy==1.22.4" "numba==0.55.2" "protobuf==3.20.3"
+```
+
+Run these exports in each new terminal from the repository root. `VOX_SPLEETER_PYTHON` must be the absolute path to a trusted interpreter. `VOX_SPLEETER_MODELS` points to the **parent** of `2stems/`. The last command checks that the required Spleeter API is available.
+
+```sh
+export VOX_SPLEETER_PYTHON="$(conda run -n vox-spleeter python -c 'import sys; print(sys.executable)')"
+export VOX_SPLEETER_MODELS="$PWD/pretrained_models"
+"$VOX_SPLEETER_PYTHON" -I -c 'from spleeter.audio import STFTBackend; from spleeter.separator import Separator; print(STFTBackend.LIBROSA)'
+```
+
+</details>
+
+#### Install the model once
+
+**The pretrained weights are not bundled with Vox Picta.** The CLI checks for local files and stops if they are missing. If you already have the `2stems` model, set `VOX_SPLEETER_MODELS` to its parent directory and skip this step.
+
+<details>
+<summary>First installation — download, verify, and unpack the model</summary>
+
+Run this from the same terminal. It downloads the two-stem archive from [Spleeter’s official model release](https://github.com/deezer/spleeter/releases/tag/v1.4.0), checks its SHA-256 against the release manifest, and unpacks it locally.
+
+```sh
+conda run --no-capture-output -n voxpicta python - <<'PY'
+import hashlib, json, os, shutil, tarfile, tempfile
+from pathlib import Path
+from urllib.request import urlopen
+
+release = "https://github.com/deezer/spleeter/releases/download/v1.4.0/"
+target = Path(os.environ["VOX_SPLEETER_MODELS"]) / "2stems"
+with urlopen(release + "checksum.json") as manifest:
+    expected = json.load(manifest)["2stems"]
+with tempfile.TemporaryFile() as archive:
+    with urlopen(release + "2stems.tar.gz") as source:
+        shutil.copyfileobj(source, archive)
+    archive.seek(0)
+    if hashlib.file_digest(archive, "sha256").hexdigest() != expected:
+        raise SystemExit("Spleeter model checksum mismatch")
+    archive.seek(0)
+    with tarfile.open(fileobj=archive, mode="r:gz") as model:
+        target.mkdir(parents=True, exist_ok=False)
+        model.extractall(target, filter="data")
+PY
+```
+
+</details>
+
+Check that `2stems/` directly contains `checkpoint`, `model.index`, and `model.data-00000-of-00001`. Once installed, separation runs locally without uploading your recording or saving separate audio tracks.
+
+Spleeter is released under the [MIT License](https://github.com/deezer/spleeter/blob/master/LICENSE). The authors describe the code and pretrained weights as MIT-licensed in the [Distribution section of their paper](https://joss.theoj.org/papers/10.21105/joss.02154.pdf#page=3). Rights to the music and recordings remain separate.
+
+#### Paint the same performance both ways
+
+The included sample is unaccompanied. Try these pairs again with a backing track by changing `take` and choosing fresh output names.
+
+```sh
+take="web/assets/Happy_Birthday_Vox-Picta.m4a"
+
+# Full mix, then extracted vocals
+conda run -n voxpicta vox-picta "$take" outputs/mix.png
+conda run -n voxpicta vox-picta --split "$take" outputs/vocals.png
+
+# The same comparison with the browser's whisper and layering settings
+conda run -n voxpicta vox-picta --whisper "$take" outputs/mix-whisper.png
+conda run -n voxpicta vox-picta --whisper --split "$take" outputs/vocals-whisper.png
+```
+
+The switches are independent. `--split` changes the signal that enters analysis. `--whisper` changes how the engine listens and paints. It cannot restore breath that separation has already removed.
+
+The worker processes overlapping 44.1 kHz stereo windows and crossfades their vocal estimates before feeding mono blocks to the shared analyzer. With `--record` and `--split` together, the CLI stores the recording in a temporary file and starts separation after capture ends. Allow disk space for the recording.
+
+#### Measured cost of a five-minute painting
+
+<details>
+<summary>View desktop benchmark and measurement conditions</summary>
+
+The benchmark ran on an Apple Silicon Mac (macOS, arm64) with Python 3.13 for Vox Picta, the Spleeter environment described above and the model already on disk. All trials used `--whisper`, a five-minute 48 kHz mono WAV (16-bit PCM, two performances joined), and 1600 × 900 PNG output. TensorFlow used four intra-op threads and one inter-op thread.
+
+| Input to analysis | Trials | Elapsed time | CLI peak RSS | Spleeter worker peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Original recording | 1 | 3.03 s | 166 MB | — |
+| Extracted vocals | 2 | 13.52–13.80 s | 202–212 MB | 1,286–1,287 MB |
+
+Timing starts at CLI entry after the main Python imports and ends after saving the PNG. It includes worker startup and model loading when enabled. Peak resident memory is reported in decimal MB per process using `getrusage`. The peaks may occur at different times. Read each column separately. Both separation trials produced PNGs with identical SHA-256 hashes. These figures describe this desktop experiment only.
+
+</details>
+
 ### Run tests
 
 <details>
@@ -362,7 +473,7 @@ conda run -n voxpicta python scripts/build_pages.py
 conda run --no-capture-output -n voxpicta python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [the local browser edition](http://127.0.0.1:8000/). The public build excludes the developer inspector.
+Open [the local browser edition](http://127.0.0.1:8000/). The public build excludes the developer inspector and Spleeter.
 
 For a local inspection of the vocal events and their brush commands, build the separate preview and serve it on another port.
 
@@ -402,6 +513,7 @@ The workflow publishes the generated `dist/` directory.
 | 2026-12-15 | Unified browser and CLI analysis, streamed audio in blocks, and reduced memory use for longer performances |
 | 2026-12-15 | Introduced one gesture per vocal event, pitch-driven color and motion, staccato dots, shout splashes, and phrase-based composition |
 | 2026-12-15 | Added timbre-sensitive layering, formant-assisted whisper detection, white pigment with a blue-gray bleed, and editable artwork titles in the browser |
+| 2026-12-15 | Added optional Spleeter vocal separation to the local CLI |
 
 The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
 
@@ -433,11 +545,13 @@ It is a personal exploration of what becomes possible when these disciplines are
 ## 📖 Technical References
 
 - [NumPy](https://numpy.org/)
+- [librosa](https://librosa.org/) (optional separation worker)
 - [SoundFile](https://python-soundfile.readthedocs.io/en/latest/)
 - [FFmpeg](https://ffmpeg.org/)
 - [Pillow](https://pillow.readthedocs.io/)
 - [Pyodide](https://pyodide.org/)
 - [ffmpeg.wasm](https://ffmpegwasm.netlify.app/)
+- [Spleeter](https://github.com/deezer/spleeter)
 - [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 
 ---
