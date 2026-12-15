@@ -15,7 +15,7 @@
 <body>
   <header class="site-header">
     <div class="shell header-inner">
-      <div class="wordmark" lang="en">Vox Picta<span aria-hidden="true">.</span></div>
+      <a class="wordmark" href="./" data-i18n-label="home" aria-label="Vox Picta — サンプルに戻る">Vox P<span>i</span>cta</a>
       <div class="header-actions">
         <p class="privacy"><span class="privacy-dot" aria-hidden="true"></span><span data-i18n="deviceOnly">ファイルは端末内で処理</span></p>
         <div class="language-switch" role="group" aria-label="表示言語" data-i18n-label="language">
@@ -38,17 +38,22 @@
             <span class="plus" aria-hidden="true">+</span> <span data-i18n="pickRecording">動画・音声を選ぶ</span>
           </label>
           <button id="record-mic" class="button record-mic" type="button" aria-describedby="duration-guide mic-privacy-note local-file-note">
-            <span class="record-dot" aria-hidden="true"></span><span id="mic-label" data-i18n="startMic">マイクで歌う</span>
+            <span class="record-dot" aria-hidden="true"></span>
+            <span class="mic-labels">
+              <span id="mic-label" data-i18n="startMic">マイクで歌う</span>
+              <span aria-hidden="true" data-i18n="startMic"></span>
+              <span aria-hidden="true" data-i18n="stopMic"></span>
+            </span>
           </button>
         </div>
         <time id="mic-time" class="mic-time" datetime="PT0S" hidden>0:00</time>
         <p id="mic-privacy-note" class="mic-privacy-note" data-i18n="micPrivacy">マイクの音声は端末内で一時的に使い、絵ができたら破棄します。歌唱後ダウンロードできるのはPNG画像だけです。</p>
         <div id="duration-guide" class="duration-guide">
-          <strong data-i18n="durationLabel">録音・ファイルの長さの目安</strong>
+          <strong data-i18n="durationLabel">音声の長さの目安</strong>
           <dl>
             <div><dt data-i18n="briefVoice">ひと声</dt><dd data-i18n="briefTime">0.1秒から</dd></div>
             <div><dt data-i18n="oneSong">おすすめ</dt><dd data-i18n="songTime">1曲・約5分</dd></div>
-            <div><dt data-i18n="longVoice">長めの録音</dt><dd data-i18n="longTime">15分程度</dd></div>
+            <div><dt data-i18n="longVoice">長めの音声</dt><dd data-i18n="longTime">15分程度</dd></div>
           </dl>
           <p data-i18n="durationNote">短い声の検出は音質に、長時間の処理は端末の性能に左右されます。</p>
         </div>

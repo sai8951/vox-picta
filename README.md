@@ -56,7 +56,7 @@ The interface is available in English and Japanese.
 
 Pick a song you love, or just make a sound and see what happens. You might surprise yourself.
 
-An unaccompanied voice makes it easier to see the gestures of the singer. With a band or a backing track, the instruments can leave their own traces in the painting.
+An unaccompanied voice makes it easier to see the gestures of the singer. With a band or a backing track, the instruments can leave their own traces in the painting. The browser paints from the full mix. The [local CLI](#optional-vocal-source-separation) can also paint from the extracted voice.
 
 You do not have to be a professional singer. Your voice is the material.
 
@@ -204,7 +204,7 @@ A single performance, translated across sound, computation, motion, and matter.
 - [x] One gesture per detected vocal event, including dots and splashes
 - [x] Pitch contours, vibrato, timbre-sensitive layering, and unpitched whispers
 - [x] Deterministic composition guided by phrasing and dynamics
-- [x] Experimental local vocal separation with Spleeter (CLI only, `feat/split`)
+- [x] Experimental vocal separation with Spleeter (local CLI only)
 - [ ] Further exploration of vocal source separation, especially for delicate voices and dense accompaniment
 - [ ] Refinement of artistic mappings
 - [ ] Continued exploration of different singing styles
@@ -303,7 +303,7 @@ Composition and pigment textures are deterministic for the same decoded samples,
 
 ### Set up the Python environment
 
-To try [optional vocal separation](#optional-vocal-source-separation), use the `feat/split` branch. You can run the rest of Vox Picta without Spleeter.
+The standard setup works without Spleeter. For [optional vocal separation](#optional-vocal-source-separation), add the separate Spleeter environment after completing these steps.
 
 Install [Conda](https://docs.conda.io/projects/conda/en/stable/user-guide/install/index.html) and open a terminal in the repository root. The examples use a macOS or Linux shell. The main environment includes Python 3.13, NumPy, Pillow, SoundFile, and FFmpeg.
 
@@ -345,7 +345,7 @@ Grant microphone access if prompted. The CLI normally analyzes blocks as you rec
 
 ### Optional Vocal Source Separation
 
-**Local CLI only · Experimental · Off by default.** The `--split` option on `feat/split` uses [Deezer’s Spleeter](https://github.com/deezer/spleeter) to estimate a vocal track before painting. Separation is unavailable in both the hosted app and locally served browser builds.
+**Local CLI only · Experimental · Off by default.** The `--split` option uses [Deezer’s Spleeter](https://github.com/deezer/spleeter) to estimate a vocal track before painting. Separation is unavailable in both the hosted app and locally served browser builds.
 
 A painting of the **full mix** can hold the sound of a room, a chord swelling under a vowel, or the pulse of the accompaniment. A painting of the **extracted voice** can bring the singer’s phrasing back into focus when instruments are loud. Separation can also take away breath, rasp, or the fragile end of a note. Both paintings are interpretations of the same performance.
 
@@ -513,7 +513,7 @@ The workflow publishes the generated `dist/` directory.
 | 2026-12-15 | Unified browser and CLI analysis, streamed audio in blocks, and reduced memory use for longer performances |
 | 2026-12-15 | Introduced one gesture per vocal event, pitch-driven color and motion, staccato dots, shout splashes, and phrase-based composition |
 | 2026-12-15 | Added timbre-sensitive layering, formant-assisted whisper detection, white pigment with a blue-gray bleed, and editable artwork titles in the browser |
-| 2026-12-15 | Added optional Spleeter vocal separation to the local CLI on `feat/split` |
+| 2026-12-15 | Added optional Spleeter vocal separation to the local CLI |
 
 The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
 

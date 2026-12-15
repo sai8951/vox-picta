@@ -30,7 +30,15 @@ let inputState = "idle";
 let micRequest;
 let micSession;
 let micClock;
+let micCancelTimer;
 const sampleAudio = new Audio("./assets/Happy_Birthday_Vox-Picta.m4a");
+
+document.querySelector(".wordmark").addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (inputState === "idle" || inputState === "requesting") return;
+  const key = inputState === "recording" ? "leaveMic" : "leaveProcessing";
+  if (!window.confirm(text(key))) event.preventDefault();
+});
 
 sampleSource.addEventListener("click", (event) => {
   event.preventDefault();
@@ -52,7 +60,13 @@ function report(key, error = false) {
   status.textContent = text(key);
 }
 
+function setMicLabel(key) {
+  micLabel.dataset.i18n = key;
+  micLabel.textContent = text(key);
+}
+
 function setInputState(state) {
+  clearTimeout(micCancelTimer);
   inputState = state;
   fileInput.disabled = state !== "idle";
   choose.setAttribute("aria-disabled", String(fileInput.disabled));
@@ -60,10 +74,12 @@ function setInputState(state) {
   recordMic.dataset.active = String(state === "recording");
   micTime.hidden = state !== "recording";
 
-  const labels = { requesting: "cancelMic", recording: "stopMic", stopping: "stopMic" };
-  const key = labels[state] ?? "startMic";
-  micLabel.dataset.i18n = key;
-  micLabel.textContent = text(key);
+  if (state === "requesting") {
+    // Keep the start label through a quick permission check and mic setup.
+    micCancelTimer = setTimeout(() => setMicLabel("cancelMic"), 500);
+  } else {
+    setMicLabel(state === "recording" || state === "stopping" ? "stopMic" : "startMic");
+  }
 }
 
 function updateMicTime(started) {
@@ -168,7 +184,7 @@ async function makeArtwork(file, fromMic = false) {
       report(result.silent ? "zeroReady" : "silentReady");
     } else {
       const url = URL.createObjectURL(new Blob([result.png], { type: "image/png" }));
-      showImage(url, fromMic ? text("micName") : `${title}-vox-picta`, "generatedAlt");
+      showImage(url, fromMic ? text("micName") : title, "generatedAlt");
       artTitle.dataset.microphone = String(fromMic);
       report("ready");
     }

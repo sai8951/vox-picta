@@ -157,9 +157,11 @@ async function main() {
     assert(published.png.equals(reference.png));
     assert.equal(await page.locator("#inspector").count(), 0);
     assert(await save.isVisible());
-    assert.equal(await title.inputValue(), "Happy_Birthday_Vox-Picta-vox-picta");
+    assert.equal(await title.inputValue(), "Happy_Birthday_Vox-Picta");
+    await downloadAs("Happy_Birthday_Vox-Picta.png", published.png);
     assert.equal(await page.locator(".extension").textContent(), ".png");
     assert.equal(await page.locator("#art-details").textContent(), "1600 × 900 (px)");
+    await page.locator(".wordmark").screenshot({path:path.join(folder,"wordmark-mobile.png")});
     await page.locator(".gallery").screenshot({path:path.join(folder,"caption-mobile.png")});
     await title.fill("春の声.png");
     await title.press("Enter");
@@ -187,16 +189,17 @@ async function main() {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await title.fill("   ");
     await title.blur();
-    assert.equal(await save.getAttribute("download"), "Happy_Birthday_Vox-Picta-vox-picta.png");
+    assert.equal(await save.getAttribute("download"), "Happy_Birthday_Vox-Picta.png");
     await page.setViewportSize({width:1280,height:900});
     await title.fill("夕暮れのアリア");
     await title.blur();
+    await page.locator(".wordmark").screenshot({path:path.join(folder,"wordmark-desktop.png")});
     await page.locator(".gallery").screenshot({path:path.join(folder,"caption-desktop.png")});
     await downloadAs("夕暮れのアリア.png", published.png);
     await page.setViewportSize({width:390,height:844});
     await run({name: "<em>声\u202e.wav", mimeType: "audio/wav", buffer: fs.readFileSync(three)}, "upload-name");
     assert.equal(await page.locator(".art-caption em").count(), 0);
-    assert.equal(await title.inputValue(), "_em_声-vox-picta");
+    assert.equal(await title.inputValue(), "_em_声");
     await page.goto(release+"?debug&layers=reserve&layout=spiral&whisper=pure");
     const query = await run(demo, "query");
     assert(query.png.equals(published.png));
@@ -219,6 +222,79 @@ async function main() {
     await run(noise,"release-noise");
     assert.equal(await title.inputValue(), "No voice detected");
     assert.match(await page.locator("#status").textContent(), /No voice/);
+
+    const home = page.locator("a.wordmark");
+    assert.equal(await home.textContent(), "Vox Picta");
+    assert.equal(await home.locator("span").textContent(), "i");
+    const prompts = [];
+    let accept = false;
+    page.on("dialog", dialog => {
+      prompts.push(dialog.message());
+      return accept ? dialog.accept() : dialog.dismiss();
+    });
+    async function checkHome() {
+      await Promise.all([page.waitForEvent("load"), home.click()]);
+      assert.equal(page.url(), release);
+      assert(await page.locator("#sample-title").isVisible());
+      assert(await save.isHidden());
+      assert(await title.isHidden());
+    }
+    await home.hover();
+    assert(await home.evaluate(el => getComputedStyle(el).color === getComputedStyle(el.parentElement).color &&
+      getComputedStyle(el).textDecorationLine === "none"));
+    await checkHome();
+    assert.deepEqual(prompts, []);
+    assert.equal(await home.getAttribute("aria-label"), "Vox Picta — Return to the sample");
+
+    // Click during file analysis before even a short clip can finish.
+    await page.evaluate(() => document.addEventListener("change", () => {
+      document.querySelector(".wordmark").click();
+    }, { once: true }));
+    await run(three, "continue-processing");
+    assert.deepEqual(prompts, ["Stop creating this painting and return to the sample?"]);
+    assert(await save.isVisible());
+
+    await page.click("[data-language=ja]");
+    await page.click("#record-mic");
+    await page.waitForSelector("#record-mic[data-active=true]");
+    await home.click();
+    assert.equal(prompts[1], "マイク入力を中止してサンプルに戻りますか？");
+    assert.match(await page.locator("#status").textContent(), /マイク入力中/);
+    assert.equal(await page.locator("#record-mic").getAttribute("data-active"), "true");
+    accept = true;
+    await checkHome();
+    assert.equal(prompts[2], prompts[1]);
+    assert.equal(await home.getAttribute("aria-label"), "Vox Picta — サンプルに戻る");
+
+    // Hold permission pending so the exact Cancel threshold is independent of device speed.
+    await page.clock.install({time: new Date("2026-01-01T00:00:00Z")});
+    await page.clock.pauseAt(new Date("2026-01-01T00:00:05Z"));
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
+    });
+    const label = page.locator("#mic-label");
+    const clickMic = () => page.locator("#record-mic").evaluate(el => el.click());
+    const actionBoxes = () => page.locator(".input-actions .button").evaluateAll(buttons =>
+      buttons.map(button => {
+        const {x, y, width, height} = button.getBoundingClientRect();
+        return [x, y, width, height];
+      }));
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({width, height: 844});
+      for (const [lang, start, cancel] of [["ja", "マイクで歌う", "キャンセル"], ["en", "Sing into your mic", "Cancel"]]) {
+        await page.locator(`[data-language=${lang}]`).evaluate(el => el.click());
+        const before = await actionBoxes();
+        await clickMic();
+        await page.clock.runFor(499);
+        assert.equal(await label.textContent(), start);
+        assert.deepEqual(await actionBoxes(), before);
+        await page.clock.runFor(1);
+        assert.equal(await label.textContent(), cancel);
+        assert.deepEqual(await actionBoxes(), before);
+        await clickMic();
+        assert.equal(await label.textContent(), start);
+      }
+    }
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

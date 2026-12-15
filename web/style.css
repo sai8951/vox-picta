@@ -33,11 +33,21 @@ p, h1, h2, figure { margin: 0; }
 }
 
 .wordmark {
+  color: inherit;
+  text-decoration: none;
   font: 500 var(--wordmark-size)/1 var(--serif);
   letter-spacing: -0.055em;
   white-space: nowrap;
 }
-.wordmark span { color: #b94748; }
+@media (forced-colors: none) {
+  .wordmark span {
+    /* Keep the typeface's own dot and change color in the gap above the stem. */
+    background-image: linear-gradient(#b94748 34%, currentColor 34%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
 .header-actions {
   display: flex;
   align-items: center;
@@ -171,6 +181,10 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
 }
 .record-mic:hover:enabled { background: #edf1e7; }
 .record-mic:disabled { cursor: wait; opacity: 0.65; }
+/* Size the button to the wider localized label, even while showing Cancel. */
+.mic-labels { display: grid; place-items: center; }
+.mic-labels > span { grid-area: 1 / 1; }
+.mic-labels > [aria-hidden] { visibility: hidden; }
 .record-dot {
   flex: none;
   width: 8px;
