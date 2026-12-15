@@ -16,6 +16,8 @@ const status = document.querySelector("#status");
 const spinner = document.querySelector("#busy-indicator");
 const art = document.querySelector("#art");
 const artKind = document.querySelector("#art-kind");
+const sampleTitle = document.querySelector("#sample-title");
+const filename = document.querySelector("#filename");
 const artTitle = document.querySelector("#art-title");
 const details = document.querySelector("#art-details");
 const sampleSource = document.querySelector("#sample-source");
@@ -77,7 +79,51 @@ function resetMicrophone() {
   setInputState("idle");
 }
 
-function showImage(url, title, filename, altKey) {
+// Only a filename stem. Never interpolate a title into HTML, a URL or a path.
+function safeTitle(value) {
+  let stem = value.normalize("NFC")
+    .replace(/[\p{Bidi_Control}\u200b\u2060\ufeff]/gu, "")
+    .replace(/[<>:"/\\|?*\p{Cc}\u2028\u2029]/gu, "_")
+    .trim()
+    .replace(/(?:\.png\s*)+$/iu, "")
+    .replace(/^[. ]+/u, "");
+  if (/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(?:\.|$)/iu.test(stem)) stem = "_" + stem;
+
+  // Reserve four bytes for the fixed extension without splitting UTF-8 characters.
+  const bytes = new TextEncoder().encode(stem);
+  if (bytes.length > 251) stem = new TextDecoder().decode(bytes.subarray(0, 251), { stream: true });
+  return stem.replace(/[. ]+$/u, "").replace(/(?:\.png\s*)+$/iu, "").trim();
+}
+
+function syncName(commit = false) {
+  const title = safeTitle(artTitle.value) || artTitle.defaultValue;
+  if (commit) artTitle.value = title;
+  artTitle.parentElement.dataset.title = artTitle.value;
+  save.download = title + ".png";
+}
+
+let beforeEdit;
+artTitle.addEventListener("focus", () => { beforeEdit = artTitle.value; });
+artTitle.addEventListener("input", () => syncName());
+artTitle.addEventListener("blur", () => syncName(true));
+artTitle.addEventListener("keydown", (event) => {
+  if (event.isComposing || event.keyCode === 229) return;
+  if (event.key === "Escape") artTitle.value = beforeEdit;
+  if (event.key === "Enter" || event.key === "Escape") {
+    event.preventDefault();
+    artTitle.blur();
+  }
+});
+save.addEventListener("click", () => syncName(true));
+
+function setDefaultTitle(title, preserveEdit = false) {
+  const edited = preserveEdit && artTitle.value !== artTitle.defaultValue;
+  artTitle.defaultValue = safeTitle(title) || "Vox Picta";
+  if (!edited) artTitle.value = artTitle.defaultValue;
+  syncName(true);
+}
+
+function showImage(url, title, altKey, preserveEdit = false) {
   const previousUrl = imageUrl;
   imageUrl = url;
   art.src = imageUrl;
@@ -86,20 +132,19 @@ function showImage(url, title, filename, altKey) {
   artKind.dataset.i18n = "generated";
   artKind.textContent = text("generated");
   if (previousUrl) URL.revokeObjectURL(previousUrl);
-  artTitle.removeAttribute("lang");
-  artTitle.textContent = title;
+  sampleTitle.hidden = true;
   sampleSource.hidden = true;
+  filename.hidden = false;
+  setDefaultTitle(title, preserveEdit);
   details.hidden = false;
-  details.textContent = "1600 × 900 · PNG";
   save.href = imageUrl;
-  save.download = filename;
   save.hidden = false;
 }
 
-function showSilence() {
+function showSilence(preserveEdit = false) {
   const label = text("silentLabel");
   const url = silenceImageUrl(label);
-  showImage(url, label, `${label}.png`, "silentAlt");
+  showImage(url, label, "silentAlt", preserveEdit);
 }
 
 function startAnalysis(rate) {
@@ -108,12 +153,12 @@ function startAnalysis(rate) {
   });
 }
 
-async function makeArtwork(file, recordingTitle) {
+async function makeArtwork(file, fromMic = false) {
   if (!file || fileInput.disabled) return;
-  const title = recordingTitle ?? (file.name.replace(/\.[^.]+$/u, "") || "Vox Picta");
+  const title = fromMic ? null : (file.name.replace(/\.[^.]+$/u, "") || "Vox Picta");
   setInputState("processing");
   spinner.hidden = false;
-  report(recordingTitle ? "analyzing" : "readingAudio");
+  report(fromMic ? "analyzing" : "readingAudio");
   try {
     const job = file.finish ? file : await readRecording(file, report, startAnalysis);
     file = null;
@@ -123,10 +168,11 @@ async function makeArtwork(file, recordingTitle) {
       report(result.silent ? "zeroReady" : "silentReady");
     } else {
       const url = URL.createObjectURL(new Blob([result.png], { type: "image/png" }));
-      showImage(url, title, `${title}-vox-picta.png`, "generatedAlt");
+      showImage(url, fromMic ? text("micName") : `${title}-vox-picta`, "generatedAlt");
+      artTitle.dataset.microphone = String(fromMic);
       report("ready");
     }
-    if (afterRender) await afterRender(art, result, recordingTitle ? stoppedAt : null);
+    if (afterRender) await afterRender(art, result, fromMic ? stoppedAt : null);
   } catch (error) {
     console.error(error);
     report(error instanceof LocalizedError ? error.key : "fileError", true);
@@ -180,7 +226,7 @@ async function toggleMicrophone() {
     if (micRequest === request) resetMicrophone();
   }
   if (!request.signal.aborted && (recording?.finish || recording?.size)) {
-    void makeArtwork(recording, text("micName"));
+    void makeArtwork(recording, true);
   }
 }
 
@@ -194,7 +240,8 @@ window.addEventListener("pagehide", () => {
 
 document.addEventListener(LANGUAGE_CHANGE, () => {
   if (statusKey) status.textContent = text(statusKey);
-  if (art.dataset.i18nAlt === "silentAlt") showSilence();
+  if (art.dataset.i18nAlt === "silentAlt") showSilence(true);
+  else if (artTitle.dataset.microphone === "true") setDefaultTitle(text("micName"), true);
 });
 
 recordMic.addEventListener("click", () => void toggleMicrophone());

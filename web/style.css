@@ -316,6 +316,51 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+.filename {
+  display: flex;
+  align-items: baseline;
+  width: fit-content;
+  max-width: 100%;
+  padding-block: 7px 5px;
+  border-bottom: 1px solid #a5b3a4;
+  cursor: text;
+  transition: border-color 140ms, box-shadow 140ms;
+}
+/* Size the editable part to the title while keeping .png visible on narrow screens. */
+.title-stem {
+  display: grid;
+  min-width: 1ch;
+  overflow-wrap: normal;
+}
+.title-stem::after, .title-stem input {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: 0 1px 0 0;
+  white-space: pre;
+}
+.title-stem::after {
+  content: attr(data-title);
+  visibility: hidden;
+  overflow: hidden;
+}
+.title-stem input {
+  width: 100%;
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  caret-color: var(--pine);
+  border: 0;
+  outline: none;
+  background: transparent;
+  text-overflow: ellipsis;
+}
+.title-stem input:focus { text-overflow: clip; }
+.title-stem input::selection { background: #d6e4d6; }
+.extension { font-size: .86em; color: var(--muted); user-select: none; }
+.filename svg { flex: none; align-self: center; margin-left: 12px; color: var(--pine); }
+.filename:hover, .filename:focus-within { border-color: var(--pine); }
+.filename:focus-within { box-shadow: 0 1px var(--pine); }
+.filename:focus-within svg { color: #b94748; }
 .caption-detail {
   display: inline-block;
   margin-top: 4px;
@@ -363,6 +408,9 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
 
 @media (max-width: 480px) {
   .header-actions .privacy { display: none; }
+  .art-caption { flex-direction: column; align-items: stretch; gap: 13px; }
+  .filename { min-height: 44px; align-items: center; }
+  .extension { line-height: 1.5; }
 }
 
 @media (max-width: 420px) {
