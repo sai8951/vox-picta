@@ -1,110 +1,254 @@
-"""Compose independent brush gestures from groups of voiced frames."""
+"""Local, time-indexed brush commands. Geometry is in paper pixels, time in seconds."""
 
-from colorsys import hsv_to_rgb
-from dataclasses import dataclass
-from math import atan2, ceil, cos, sin, tau
+from dataclasses import dataclass, replace
 
 import numpy as np
 
+from .events import Event, HOP, clean_pitch, detect_events, separate_motion, smooth, unpitched_frames
 from .measurements import AcousticFeatures
-
-RMS_RANGE_DB = 36
-MAX_TIME_BINS = 116
-GESTURE_SECONDS = 0.18
-
-type RGB = tuple[int, int, int]
-type Point = tuple[float, float]
-type Curve = tuple[Point, Point, Point, Point]
+from .style import DEFAULT, VOICE_LAYERS, Style
 
 
-@dataclass(frozen=True)
+@dataclass(slots=True)
 class Stroke:
-    curve: Curve  # Cubic Bézier in canvas fractions, measured from the top left.
-    width: float  # Brush width as a fraction of the canvas's shorter side.
-    pigment: RGB
-    highlight: RGB
-    opacity: float
+    id: int
+    event: Event
+    start: float
+    end: float
+    dot: float
+    time: np.ndarray
+    xy: np.ndarray
+    width: np.ndarray
+    pressure: np.ndarray
+    pigment: np.ndarray
+    density: np.ndarray
+    breath: np.ndarray
+    pitch: np.ndarray
+    vibrato: np.ndarray
+    displacement: np.ndarray
+    splash: np.ndarray
+    # Parent sample index, relative dx/dy, radius, edge roughness.
+    drops: np.ndarray
+    lift: bool = True
+    brightness: float = 0.
+    accent: float = 0.
+    technique: np.ndarray | None = None  # 0 transparent film .. 1 opaque ridge
+
+    white: np.ndarray | None = None  # unpitched command samples
+
+    @property
+    def contour(self):
+        # Neutral layout contribution where there is no pitch. Resonance
+        # motion is already in the local path and never enters the palette.
+        return self.pitch if self.white is None else np.nan_to_num(self.pitch)
+
+    @property
+    def brush_angle(self):
+        # Orientation of the loaded edge across the direction of travel, in radians.
+        dx, dy = (np.gradient(smooth(axis, 11)) for axis in self.xy.T)
+        return np.unwrap(np.arctan2(dx, -dy))
+
+    @property
+    def length(self):
+        return float(np.hypot(*np.diff(self.xy, axis=0).T).sum())
+
+    @property
+    def area(self):
+        return self.length*self.width.mean() + self.dot*np.pi*(self.width.max()/2)**2
+
+    @property
+    def nbytes(self):
+        return sum(getattr(self, k).nbytes for k in self.__slots__ if isinstance(getattr(self, k), np.ndarray))
 
 
-def _pigments(family: float, brightness: float, strength: float) -> tuple[RGB, RGB]:
-    if brightness >= 0.74:
-        # Give the brightest gestures a contrasting pigment family.
-        hue = (family + 0.44 + 0.11 * brightness) % 1
-        value = 0.63 + 0.32 * strength
-        saturation = 0.76 + 0.13 * strength
-    else:
-        hue = (family - 0.06 + 0.16 * brightness) % 1
-        value = 0.25 + 0.72 * brightness + 0.07 * strength
-        saturation = 0.68 + 0.23 * strength
-
-    red, green, blue = hsv_to_rgb(hue, saturation, value)
-    light_red, light_green, light_blue = hsv_to_rgb(
-        (hue - 0.027) % 1, saturation * 0.68, min(1.0, value + 0.21),
-    )
-    return (
-        (round(red * 255), round(green * 255), round(blue * 255)),
-        (round(light_red * 255), round(light_green * 255), round(light_blue * 255)),
-    )
+def unit(x):
+    return np.clip(x, 0, 1)
 
 
-def _gesture_curve(progress: float, register: float, movement: float, extent: float) -> Curve:
-    # Place successive gestures along an off-center spiral that opens at the canvas edges.
-    angle = tau * (1.29 * progress - 0.42)
-    radius_x = 0.55 - 0.29 * progress
-    radius_y = 0.40 - 0.15 * progress
-    wander = 0.047 * sin(tau * (9.7 * progress + register)) + 0.090 * (register - 0.5)
-    x = 0.50 + 0.092 * sin(tau * progress) + (radius_x + wander) * cos(angle)
-    y = 0.54 + 0.15 * cos(tau * progress + 0.55) + (radius_y + wander) * sin(angle)
-
-    heading = atan2(radius_y * cos(angle), -radius_x * sin(angle))
-    heading += 1.42 * (register - 0.5) + 0.44 * sin(tau * 5.2 * progress)
-    dx, dy = cos(heading) * extent, sin(heading) * extent
-    bend = (0.19 + 0.56 * movement) * (0.7 + 0.3 * sin(angle + 0.8))
-    return (
-        (x - 0.50 * dx, y - 0.50 * dy),
-        (x - 0.23 * dx - bend * dy, y - 0.23 * dy + bend * dx),
-        (x + 0.23 * dx - bend * dy, y + 0.23 * dy + bend * dx),
-        (x + 0.50 * dx, y + 0.50 * dy),
-    )
+def colors(pitch, harmonic, centroid, style):
+    light = unit((np.log2(np.maximum(centroid, 180)) - 8) / 4)
+    if style.palette == "iwa":
+        base = np.column_stack([np.interp(pitch, style.iwa_pitches, c) for c in zip(*style.iwa)])
+        return np.clip(base * (.68 + .52*light[:, None] + .12*harmonic[:, None]), 0, 255)
+    if style.palette == "mineral":
+        base = np.column_stack([np.interp(pitch, style.pitches, c) for c in zip(*style.minerals)])
+        return np.clip(base * (.81 + .32 * light[:, None] + .09 * harmonic[:, None]), 0, 255)
+    # Interpolate the unwrapped hue, then convert HSV to RGB continuously.
+    hue = np.interp(pitch, style.pitches, style.hues) / 60
+    k = (hue[:, None] + (5, 3, 1)) % 6
+    saturation = .68 + .2 * harmonic
+    value = .37 + .43 * light + .06 * harmonic
+    return 255 * value[:, None] * (1 - saturation[:, None] * unit(np.minimum(k, 4 - k)))
 
 
-def map_strokes(features: AcousticFeatures) -> tuple[Stroke, ...]:
-    voiced = np.flatnonzero(np.isfinite(features.f0_hz))
-    if voiced.size == 0:
-        return ()
+def _drops(index, intensity, width, style):
+    # Integrated rate keeps droplet births tied to the original performance clock.
+    mass = np.cumsum(intensity * HOP * style.spray_rate)
+    count = int(mass[-1])
+    if not count:
+        return np.empty((0, 5), 'f')
+    sample = np.searchsorted(mass, np.arange(count) + .95)
+    rng = np.random.default_rng([style.seed, index, 2])
+    strength = intensity[sample]
+    angle = rng.uniform(0, 2*np.pi, count)
+    # A stronger blast fans out from the center rather than following a ring.
+    angle += .55*(1-strength)*np.sin(2*angle)
+    reach = .4 * width[sample] + style.spray_radius * rng.random(count)**1.6 * strength**.6
+    size = .7 + (1 + strength * 7) * rng.random(count)**2
+    return np.column_stack((sample, reach*np.cos(angle), reach*np.sin(angle), size, strength)).astype('f')
 
-    pitches = np.log2(features.f0_hz[voiced])
-    centroid = np.log2(np.maximum(1, features.spectral_centroid_hz[voiced]))
-    rms_db = 20 * np.log10(features.rms[voiced])
-    reference_db = np.percentile(rms_db, 95)
-    low_centroid, high_centroid = np.percentile(centroid, (12, 88))
-    centroid_midpoint = (low_centroid + high_centroid) / 2
-    centroid_span = max(float(high_centroid - low_centroid), 0.55)
-    # A fixed register scale gives lower voices violet pigments and higher voices jade.
-    recording_register = float(np.clip((np.median(pitches) - np.log2(146.83)) / 1.25, 0, 1))
-    family = 0.88 - 0.45 * recording_register
 
-    progress = features.time_s[voiced] / features.duration_s
-    slots = min(MAX_TIME_BINS, ceil(features.duration_s / GESTURE_SECONDS))
-    groups = np.minimum((progress * slots).astype(int), slots - 1)
-    # A pause always divides gestures, even when both notes fit within one time bin.
-    gaps = np.flatnonzero((np.diff(groups) != 0) | (np.diff(voiced) != 1)) + 1
-    boundaries = (0, *gaps, len(voiced))
+def _technique(confidence, harmonic, flatness, db, splash, linked, outgoing, style):
+    """Time-varying brush loading. No absolute level or per-song percentiles."""
+    # Combine YIN reliability, non-harmonic power and spectral flatness.
+    # This is a brush control, not a calibrated harmonic-to-noise measurement.
+    residue = unit(1-harmonic)
+    noise = .42*unit(1-confidence) + .38*residue + .20*unit(24*flatness)
+    noise = smooth(np.minimum(noise, .24), style.quality_radius)
+    articulation = style.layers == "articulation"
+    knee = style.articulation_knee if articulation else style.timbre_knee
+    core = 1 / (1 + (noise/knee)**style.quality_contrast)
 
-    strokes = []
-    for start, end in zip(boundaries, boundaries[1:]):
-        region = slice(start, end)
-        register = float(np.clip((np.median(pitches[region]) - np.log2(98)) / 2.4, 0, 1))
-        movement = float(np.clip(pitches[end - 1] - pitches[start], -0.65, 0.65))
-        level_db = np.percentile(rms_db[region], 70)
-        strength = float(np.clip(1 + (level_db - reference_db) / RMS_RANGE_DB, 0, 1))
-        centroid_delta = np.median(centroid[region]) - centroid_midpoint
-        brightness = float(np.clip(0.5 + centroid_delta / centroid_span, 0, 1))
-        fullness = min(1, (end - start) / max(1, features.time_s.size / slots * 0.60))
-        extent = (0.11 + 0.25 * strength) * (0.41 + 0.59 * fullness**0.55)
-        width = (0.011 + 0.082 * strength**1.8) * (0.34 + 0.66 * fullness**0.5)
-        pigment, highlight = _pigments(family, brightness, strength)
-        curve = _gesture_curve(float(np.mean(progress[region])), register, movement, extent)
-        strokes.append(Stroke(curve, width, pigment, highlight, 0.49 + 0.36 * strength))
+    # Envelope motion uses dB differences, independent of microphone gain.
+    t = np.arange(len(db))*HOP
+    if articulation:
+        # Load the brush on a new rise and let the pigment drain on a fall.
+        # Look about 90 ms back, without counting a clipped leading frame
+        # as an accent at every legato boundary.
+        contour = smooth(db, 4)
+        change = contour - contour[np.maximum(0, np.arange(len(db))-8)]
+        edge = np.tanh(change/4) * unit(t/.12)
+        core = unit(core + .78*edge*unit((.13-noise)/.09))
+        if not outgoing:
+            tail = unit(1-(t[-1]-t)/style.release_s)
+            fade = unit((db[-18:].max()-db)/9)
+            core *= 1 - tail*(.8+.2*fade)
+    if not linked:
+        # How close to its early peak was the voice after two hops?
+        deficit = db[:16].max() - db[min(2, len(db)-1)]
+        prompt = unit(1-deficit/10)
+        entry = unit(1-t/style.attack_s)
+        if articulation:
+            entry = entry**.55
+        core *= 1 - (1-prompt)*entry
+        core += (1-core)*prompt*entry*unit((.12-noise)/.08)
+    # Keep attacks and a locally rough shout opaque even at low periodicity.
+    burst = unit((splash-.08)/.22)
+    return unit(smooth(core + (1-core)*burst, 3)).astype('f')
 
-    return tuple(strokes)
+
+def make_gestures(f: AcousticFeatures, style: Style = DEFAULT, first_id=0, previous=None, next_start=None):
+    unpitched = unpitched_frames(f) if style.paint_white else None
+    if unpitched is not None and unpitched.any():
+        f = replace(f, f0_hz=np.where(unpitched, np.nan, f.f0_hz), voiced=f.voiced & ~unpitched)
+    pitch = clean_pitch(f)
+    events = detect_events(f, pitch, unpitched)
+    gestures = []
+    for i, event in enumerate(events):
+        region = event.region
+        time = f.time_s[region]
+        start = float(time[0])
+        end = float(f.time_s[event.stop]) if event.stop < len(f.time_s) else f.duration_s
+        duration = end - start
+        u = (time - start) / (time[-1] - start)
+        if i:
+            previous = gestures[-1].end
+        following = f.time_s[events[i+1].first] if i+1 < len(events) else next_start
+        before = start - previous if previous is not None else .25
+        after = following - end if following is not None else .25
+        outgoing = i+1 < len(events) and events[i+1].linked
+        isolation = unit((before + after) / .23)
+        dot = float((.30 + .70 * isolation) / (1 + (duration/style.dot_seconds)**4))
+        if event.linked or outgoing:
+            dot = 0.
+        db = 20 * np.log10(np.maximum(f.rms[region].astype(float), 1e-8))
+        level = unit((smooth(db, 7) - style.db_floor) / (style.db_ceiling - style.db_floor))
+        pressure = level**1.55
+        narrow, broad = style.width_range
+        width = narrow + (broad - narrow) * pressure
+        attack = unit((db[min(4, len(db)-1)] - db[0]) / 16)
+        release = unit((db[max(0, len(db)-5)] - db[-1]) / 16)
+        enter = 1 if event.linked else unit(u / min(.25 - .11*attack, .28/duration))**.64
+        leave = 1 if outgoing else unit((1-u) / min(.43 - .15*release, .72/duration))**.76
+        # A loaded belly and a long, fine exit. Preserve pressure at legato joins.
+        belly = np.sin(np.pi*u)**.48
+        if event.linked or outgoing:
+            belly = .76 + .24*belly
+        profile = (enter*leave)**.27 * belly * (1.21 - .38*u)
+        width *= dot + (1-dot) * (.016 + .984*profile)
+
+        def read(array, default):
+            if array is None:
+                return np.full(len(u), default)
+            return smooth(np.nan_to_num(array[region], nan=default), 2)
+
+        confidence = read(f.confidence, 1.)
+        harmonic = read(f.harmonic, .85)
+        centroid = read(f.spectral_centroid_hz, 900.)
+        breath = unit((1 - confidence)*1.65 + .5*(1-harmonic))
+        density = unit(style.pigment_load * (.41 + .47*level) * (1 - .25*breath))
+        rough = unit((1 - confidence - .075) / .32)
+        brightness = unit((centroid - 950) / 2600)
+        onset = unit(np.diff(db, prepend=db[0]) / 9)
+        splash = unit((level-.58)/.34) * rough * (.28+.72*brightness) * (1+.65*onset)
+        # Lost F0 at a pitch step alone must not create droplets.
+        noisy = read(f.flatness, 0.)
+        splash = unit(splash * unit(noisy/.08 + (1-harmonic)*.45))
+        white = None
+        if unpitched is not None and unpitched[region].any():
+            white = unpitched[region]
+            splash[white] = 0
+        technique = None
+        if style.layers in VOICE_LAYERS:
+            technique = _technique(confidence, harmonic, noisy, db, splash, event.linked, outgoing, style)
+        track = pitch[region].copy()
+        # A short exact octave at either edge is a common subharmonic lock.
+        if len(track) > 16:
+            for edge in (track, track[::-1]):
+                jumps = np.diff(edge[:8])
+                octave = np.flatnonzero(np.abs(np.abs(jumps)-12) < .65)
+                if len(octave):
+                    j = octave[0]
+                    edge[:j+1] += np.sign(jumps[j])*12
+        base, wiggle = separate_motion(track)
+        displacement = style.vibrato_px * np.tanh(wiggle) * unit((confidence - .48)/.36)
+        if white is None:
+            rgb = colors(base, harmonic, centroid, style)
+        else:
+            rgb = np.empty((len(u), 3))
+            rgb[~white] = colors(base[~white], harmonic[~white], centroid[~white], style)
+            rgb[white] = style.shell_white
+            displacement[white] = wiggle[white] = 0
+            if technique is not None:
+                technique[white] = 0
+            # Keep white translucent and let the grain catch reflected light.
+            density[white] = .68 + .24*level[white]
+        travel = style.reach * (1 - np.exp(-duration/style.duration_scale))
+        x = u * (travel + 12) * (1-dot)
+        y = -style.pitch_rise * np.tanh(base/19)
+        if white is not None:
+            # Formants move the brush without becoming a note or a hue.
+            first, second = read(f.f1_hz, 600), read(f.f2_hz, 1600)
+            resonance = smooth(.5*first/300 + .5*second/700, 10)
+            y[white] = np.interp(time[white], time[~white], y[~white]) if (~white).any() else 0
+            y[white] -= style.resonance_bend * (resonance[white]-np.mean(resonance[white]))
+            y = smooth(y, 5)
+            base[white] = np.nan
+        # Limit ornamental curvature during strong glides.
+        if style.layout in ("sweep", "phrase", "field"):
+            # Ease very brief pitch locks in the brush motion only.
+            trend = smooth(y, 12)
+            y = trend + 7*np.tanh((y-trend)/12)
+        else:
+            bend = style.bend * x[-1] / (1 + (np.ptp(np.nan_to_num(base))/1.45)**2)
+            y = y - bend * np.sin(u*np.pi)
+        gestures.append(Stroke(first_id+i, event, start, end, dot, time, np.column_stack((x, y)),
+                               width, pressure, rgb, density, breath, base, wiggle, displacement,
+                               splash, _drops(first_id+i, splash, width, style), lift=not outgoing, technique=technique, white=white,
+                               brightness=float(np.median(np.log2(np.maximum(centroid, 180))))))
+    return gestures
+
+
+def map_strokes(features, style=DEFAULT):
+    from .composition import compose
+    return compose(make_gestures(features, style), style).strokes

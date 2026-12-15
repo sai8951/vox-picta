@@ -9,7 +9,6 @@ description = "Render acoustic features of a vocal performance as a PNG."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "librosa>=0.11,<0.12",
     "numpy>=2,<3",
     "Pillow>=12,<14",
     "soundfile>=0.13.1,<0.15",

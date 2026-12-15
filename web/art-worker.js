@@ -1,3 +1,4 @@
+import { startSession, finishSession } from "./edition.js";
 import { loadPyodide } from "./runtime/pyodide/pyodide.mjs";
 
 const runtimeURL = new URL("./runtime/", import.meta.url);
@@ -41,53 +42,60 @@ async function prepareRuntime() {
 import sys
 sys.path.insert(0, '/artwork')
 import numpy as np
-from vox_picta.browser_features import extract_browser_features
-from vox_picta.mapping import map_strokes
-from vox_picta.measurements import SILENCE_RMS
+from time import perf_counter
+from vox_picta.pipeline import Performance
+from vox_picta.style import Style
 from vox_picta.render import render_image
+
+def complete(session):
+    features, comp = session.finish()
+    if comp.strokes:
+        start = perf_counter()
+        render_image(comp.strokes, session.style).save('/artwork.png')
+        session.timings['render_png'] = perf_counter() - start
+    return features, comp
   `);
   return runtime;
 }
 
-self.onmessage = async ({ data: samples }) => {
-  try {
-    if (!runtimePromise) {
-      self.postMessage({ status: "loadingEngine" });
-      runtimePromise = prepareRuntime();
-    }
-    const runtime = await runtimePromise;
+function take(runtime, path) {
+  const data = runtime.FS.readFile(path);
+  runtime.FS.unlink(path);
+  return data.buffer;
+}
 
-    self.postMessage({ status: "analyzing" });
-    runtime.FS.writeFile("/samples.f32", new Uint8Array(samples));
-    let silent;
+async function processMessage(data) {
+  runtimePromise ??= prepareRuntime();
+  const runtime = await runtimePromise;
+  if (data.type === "begin") {
+    startSession(runtime, data.rate);
+    self.postMessage({ type: "ready" });
+  } else if (data.type === "pcm") {
+    runtime.FS.writeFile("/block", new Uint8Array(data.buffer));
     try {
-      silent = runtime.runPython(`
-features = extract_browser_features(np.fromfile('/samples.f32', dtype='<f4'))
-silent = not bool(np.any(features.rms >= SILENCE_RMS))
-strokes = () if silent else map_strokes(features)
-del features
-silent
-      `);
+      runtime.runPython("session.push(np.fromfile('/block', dtype='<f4'))");
     } finally {
-      runtime.FS.unlink("/samples.f32");
+      runtime.FS.unlink("/block");
     }
-    if (silent) {
-      self.postMessage({ silent: true });
-      return;
-    }
-
+    self.postMessage({ type: "ack" });
+  } else if (data.type === "finish") {
     self.postMessage({ status: "painting" });
-    const voiced = runtime.runPython(`
-render_image(strokes).save('/artwork.png')
-has_strokes = bool(strokes)
-del strokes
-has_strokes
-    `);
-    const png = runtime.FS.readFile("/artwork.png");
-    runtime.FS.unlink("/artwork.png");
-    self.postMessage({ png: png.buffer, voiced }, [png.buffer]);
-  } catch (error) {
+    const silent = runtime.runPython("session.analyzer.silent");
+    const result = finishSession(runtime, take);
+    runtime.runPython("del session");
+    const png = result.voiced ? take(runtime, "/artwork.png") : null;
+    const transfer = Object.values(result).filter(value => value instanceof ArrayBuffer);
+    if (png) transfer.push(png);
+    self.postMessage({ type: "result", png, silent, ...result }, transfer);
+  }
+}
+
+// Messages arriving during Wasm startup must never overtake buffered microphone frames.
+let queue = Promise.resolve();
+self.onmessage = ({ data }) => {
+  queue = queue.then(() => processMessage(data)).catch((error) => {
     console.error(error);
     self.postMessage({ error: "artworkError" });
-  }
+    self.close();
+  });
 };

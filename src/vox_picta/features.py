@@ -1,42 +1,27 @@
-"""Measure F0, RMS and spectral centroid on a shared frame grid."""
+"""Adapters for native audio sources. Analysis is identical in WebAssembly."""
 
-import librosa
 import numpy as np
 
-from .audio import Audio, mono_samples
-from .measurements import (
-    F0_MAX_HZ, F0_MIN_HZ, FRAME_LENGTH, HOP_LENGTH, SAMPLE_RATE, SILENCE_RMS, AcousticFeatures,
-)
+from .audio import Audio, AudioError
+from .browser_features import Analyzer
+from .measurements import HOP_LENGTH, SAMPLE_RATE, AcousticFeatures
 
 
-def extract_features(audio: Audio) -> AcousticFeatures:
-    samples = mono_samples(audio, SAMPLE_RATE)
-    # Center each window on its timestamp, including for clips shorter than one window.
-    padded = np.pad(samples, FRAME_LENGTH // 2)
-    frame_count = (samples.size - 1) // HOP_LENGTH + 1
-    rms = librosa.feature.rms(
-        y=padded, frame_length=FRAME_LENGTH, hop_length=HOP_LENGTH, center=False,
-        dtype=np.float64,
-    )[0, :frame_count]
-    magnitude = np.abs(librosa.stft(
-        padded, n_fft=FRAME_LENGTH, hop_length=HOP_LENGTH, center=False,
-    ))[:, :frame_count]
-    centroid = librosa.feature.spectral_centroid(S=magnitude, sr=SAMPLE_RATE)[0]
-    centroid[~np.any(magnitude, axis=0)] = np.nan
+def extract_features(audio: Audio, *, whisper=False) -> AcousticFeatures:
+    return analyze_blocks([(audio.sample_rate, audio.samples)], whisper=whisper)
 
-    audible = rms >= SILENCE_RMS
-    f0 = np.full(frame_count, np.nan)
-    if audible.any():
-        estimates, voiced, _ = librosa.pyin(
-            padded, sr=SAMPLE_RATE, fmin=F0_MIN_HZ, fmax=F0_MAX_HZ,
-            frame_length=FRAME_LENGTH, hop_length=HOP_LENGTH, center=False, fill_na=np.nan,
-        )
-        f0 = np.where(audible & voiced[:frame_count], estimates[:frame_count], np.nan)
 
-    return AcousticFeatures(
-        duration_s=samples.size / SAMPLE_RATE,
-        time_s=np.arange(frame_count) * (HOP_LENGTH / SAMPLE_RATE),
-        f0_hz=f0,
-        rms=rms,
-        spectral_centroid_hz=centroid,
-    )
+def analyze_blocks(blocks, debug=False, *, whisper=False):
+    analyzer = None
+    try:
+        for rate, samples in blocks:
+            if analyzer is None:
+                analyzer = Analyzer(rate, debug, whisper=whisper)
+            if samples.ndim == 2:
+                samples = samples.mean(axis=1, dtype=np.float64)
+            analyzer.push(samples)
+        if analyzer is None:
+            raise AudioError("Empty audio stream")
+        return analyzer.finish()
+    except ValueError as error:
+        raise AudioError(str(error)) from error
