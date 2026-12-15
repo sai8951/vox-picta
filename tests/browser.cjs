@@ -265,6 +265,36 @@ async function main() {
     await checkHome();
     assert.equal(prompts[2], prompts[1]);
     assert.equal(await home.getAttribute("aria-label"), "Vox Picta — サンプルに戻る");
+
+    // Hold permission pending so the exact Cancel threshold is independent of device speed.
+    await page.clock.install({time: new Date("2026-01-01T00:00:00Z")});
+    await page.clock.pauseAt(new Date("2026-01-01T00:00:05Z"));
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
+    });
+    const label = page.locator("#mic-label");
+    const clickMic = () => page.locator("#record-mic").evaluate(el => el.click());
+    const actionBoxes = () => page.locator(".input-actions .button").evaluateAll(buttons =>
+      buttons.map(button => {
+        const {x, y, width, height} = button.getBoundingClientRect();
+        return [x, y, width, height];
+      }));
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({width, height: 844});
+      for (const [lang, start, cancel] of [["ja", "マイクで歌う", "キャンセル"], ["en", "Sing into your mic", "Cancel"]]) {
+        await page.locator(`[data-language=${lang}]`).evaluate(el => el.click());
+        const before = await actionBoxes();
+        await clickMic();
+        await page.clock.runFor(499);
+        assert.equal(await label.textContent(), start);
+        assert.deepEqual(await actionBoxes(), before);
+        await page.clock.runFor(1);
+        assert.equal(await label.textContent(), cancel);
+        assert.deepEqual(await actionBoxes(), before);
+        await clickMic();
+        assert.equal(await label.textContent(), start);
+      }
+    }
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

@@ -38,7 +38,12 @@
             <span class="plus" aria-hidden="true">+</span> <span data-i18n="pickRecording">動画・音声を選ぶ</span>
           </label>
           <button id="record-mic" class="button record-mic" type="button" aria-describedby="duration-guide mic-privacy-note local-file-note">
-            <span class="record-dot" aria-hidden="true"></span><span id="mic-label" data-i18n="startMic">マイクで歌う</span>
+            <span class="record-dot" aria-hidden="true"></span>
+            <span class="mic-labels">
+              <span id="mic-label" data-i18n="startMic">マイクで歌う</span>
+              <span aria-hidden="true" data-i18n="startMic"></span>
+              <span aria-hidden="true" data-i18n="stopMic"></span>
+            </span>
           </button>
         </div>
         <time id="mic-time" class="mic-time" datetime="PT0S" hidden>0:00</time>
