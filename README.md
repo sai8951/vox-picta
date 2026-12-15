@@ -25,6 +25,21 @@ The ultimate goal is to transform a fleeting human voice into a physical Japanes
 
 ---
 
+## 🧭 Explore Vox Picta
+
+| 🎨 Discover & play | 🚀 Imagine the future | 💻 Behind the canvas | 👩‍🎨 Meet the creator |
+| --- | --- | --- | --- |
+| [Try Vox Picta](#try-vox-picta) | [Development Roadmap](#development-roadmap) | [Technical Overview](#technical-overview) | [About the Creator](#about-the-creator) |
+| [Play with Your Voice](#play-with-your-voice) | [Research Directions](#research-directions) | [Run Locally](#run-locally) | [Project History](#project-history) |
+| [Happy Birthday!](#happy-birthday-vox-picta) | |  | [Technical References](#technical-references) |
+| [Artistic Concept](#artistic-concept) | | | [Copyright](#copyright) |
+| [From Sound to Brushstrokes](#from-sound-to-brushstrokes) | | | |
+| [Why Nihonga?](#why-nihonga) | | | |
+
+---
+
+<a name="try-vox-picta"></a>
+
 ## 🎤 Try Vox Picta
 
 **[Launch Vox Picta](https://sai8951.github.io/vox-picta/)**
@@ -35,11 +50,13 @@ No installation required. Open the browser app on your computer or smartphone.
 - 🎵 Choose an existing audio recording.
 - 🎬 Import a singing video.
 - 🎨 Watch your voice become a painting.
-- 🖼️ Save your artwork as a 1600 × 900 PNG.
+- 🖼️ Give your painting a title and save it as a 1600 × 900 PNG.
 
 The interface is available in English and Japanese.
 
-For the best experience, start with an unaccompanied vocal performance. You do not need to sing an entire song. Even a single sustained note can become a painting.
+Pick a song you love, or just make a sound and see what happens. You might surprise yourself.
+
+An unaccompanied voice makes it easier to see the gestures of the singer. With a band or a backing track, the instruments can leave their own traces in the painting. Vocal source separation is not included in this edition.
 
 You do not have to be a professional singer. Your voice is the material.
 
@@ -55,6 +72,29 @@ Audio processing and image generation take place locally on your device.
 
 ---
 
+<a name="play-with-your-voice"></a>
+
+## 🪄 Play with Your Voice
+
+No song in mind? No problem! Your voice is your brush.
+
+- 🎵 **Hold a note.** How long can you make your brushstroke?
+- 🌊 **Try a vibrato.** Make your brush dance.
+- 🌈 **Slide from low to high.** Watch the pigment change color.
+- ✨ **Sing staccato.** Try painting with little dots.
+- 💥 **Give it a shout.** See what happens to the pigment.
+- 🤫 **Whisper.** Discover the quietest colors.
+- 🎭 **Sing the same song twice.** Change the dynamics, phrasing, or mood. How different are your paintings?
+- 🎤 **Try something unexpected.** Hum, talk, or imitate a passing race car. What marks will the engine discover?
+
+Give your favorite painting a title, save it, and share it if you like.
+
+**Make a sound. Make a mark. Make it yours.**
+
+---
+
+<a name="happy-birthday-vox-picta"></a>
+
 ## 🎂 Happy Birthday, Vox Picta!
 
 The project's demonstration recording is a performance of *Happy Birthday to You*, sung by the creator of Vox Picta herself.
@@ -66,6 +106,8 @@ Try singing the same song in your own voice, or sing it twice with different dyn
 What will your voice look like?
 
 ---
+
+<a name="artistic-concept"></a>
 
 ## 🌈 Artistic Concept
 
@@ -87,46 +129,34 @@ A painting can remain long after the voice has disappeared.
 
 ---
 
+<a name="from-sound-to-brushstrokes"></a>
+
 ## 🔬 From Sound to Brushstrokes
 
-Vox Picta analyzes the physical characteristics of a vocal performance and translates them into visual gestures.
+**One note, one brushstroke.** As a singer changes the pitch, strength, and timbre of a single note, the brush changes its path, width, and pigment without leaving the paper.
 
-### Acoustic features
+Imagine a low note that rises quickly, holds steady, then trembles just before it ends. Most of the change in color comes early, where the voice slides upward. The last stretch of pigment carries the small waves of the singer’s vibrato.
 
-The current implementation primarily uses:
-
-- Fundamental frequency (F0)
-- RMS amplitude
-- Spectral centroid
-- Temporal structure
-- Voiced and unvoiced regions
-
-Future experiments may incorporate:
-
-- Vibrato characteristics
-- Harmonic structure
-- Onset and rhythmic structure
-- Phrase boundaries
-- MFCCs and other timbral representations
-
-### Visual mapping
-
-| Acoustic property | Visual expression |
+| What you hear | What you might see |
 | --- | --- |
-| Time | Spatial arrangement and layering |
-| Pitch | Pigment family and brush direction |
-| Pitch movement | Brushstroke curvature |
-| Dynamics | Stroke width, length, and opacity |
-| Spectral centroid | Pigment shades and contrasting accents |
-| Unvoiced regions | Breaks between brush gestures |
+| A held note or a legato phrase | A long, continuous stroke or several strokes meeting smoothly |
+| A crescendo or diminuendo | The brush spreads or narrows as the voice changes in strength |
+| A glissando, scoop, or fall | The stroke rises or falls, changing hue along the actual course of the pitch |
+| Vibrato | A ripple across the path of the brush, following the depth and pace of the voice |
+| Staccato | Short strokes that approach individual dots, spaced by the pauses between notes |
+| A rough, explosive shout | A burst of pigment, or droplets along the part of a stroke where the voice turns rough |
+| A clear tone turning breathy | Dense, opaque pigment (*impasto*) thinning into a wash that reveals the layers beneath |
+| A whisper without pitch | White pigment edged with a pale blue-gray bleed on warm paper |
 
-The renderer combines curved brush gestures, translucent washes, pigment grain, bristle textures, and a paper-like surface.
+A dot, a sweep, and a splash are all ways of making **one mark for one vocal event**. The droplets belong to the gesture that threw them. A pause can leave room for the paper to show through.
 
-The mapping is an artistic interpretation rather than a claim that sound has an objectively correct visual representation.
+Across a whole song, the rhythm of phrases and rests shapes where colors gather and where the eye can rest. Grain, bristle marks, and occasional flashes of contrasting pigment give the surface its texture.
 
-The current system uses deterministic computational mappings. A large generative AI model is not required to create the artwork.
+These relationships are artistic choices. There is no single correct color for a note.
 
 ---
+
+<a name="why-nihonga"></a>
 
 ## 🖌️ Why Nihonga?
 
@@ -153,6 +183,8 @@ A single performance, translated across sound, computation, motion, and matter.
 
 ---
 
+<a name="development-roadmap"></a>
+
 ## 🚀 Development Roadmap
 
 ### 🎨 Phase 1 — Voice → Digital Painting
@@ -168,7 +200,11 @@ A single performance, translated across sound, computation, motion, and matter.
 - [x] Browser application
 - [x] Microphone recording
 - [x] English and Japanese interfaces
-- [ ] Further exploration of vocal source separation
+- [x] Shared streaming analysis for the browser and CLI, with lower memory use for long performances
+- [x] One gesture per detected vocal event, including dots and splashes
+- [x] Pitch contours, vibrato, timbre-sensitive layering, and unpitched whispers
+- [x] Deterministic composition guided by phrasing and dynamics
+- [ ] Explore optional vocal source separation, especially for delicate voices and dense accompaniment
 - [ ] Refinement of artistic mappings
 - [ ] Continued exploration of different singing styles
 
@@ -217,6 +253,8 @@ A future closed-loop system may observe pigment deposition, color, bleeding, and
 
 ---
 
+<a name="research-directions"></a>
+
 ## 🧠 Research Directions
 
 Vox Picta also serves as an experimental platform for exploring questions at the intersection of acoustic analysis, computational art, human creativity, and robotics.
@@ -231,52 +269,56 @@ These are open questions rather than claims about the capabilities of the curren
 
 ---
 
+<a name="technical-overview"></a>
+
 ## 🛠️ Technical Overview
 
-Vox Picta separates audio acquisition, acoustic analysis, visual mapping, rendering, and output management.
+<details>
+<summary>Explore the acoustic analysis, brush engine, memory use, and reproducibility</summary>
 
-This separation allows different audio sources to share the same processing pipeline and makes it possible to explore alternative rendering systems in the future.
+The **browser and local CLI share the same Python analysis, brush mapping, composition, and rendering code**. Each performance passes through a series of steps that keep the sound, the movement of the brush, and the final image distinct.
 
-### Python edition
+1. **Listen.** The CLI reads audio in blocks with SoundFile and uses FFmpeg to extract audio from media containers. The browser runs Python in a Web Worker with Pyodide. With AudioWorklet, analysis begins while you sing. The MediaRecorder fallback waits for the recording to finish.
+2. **Measure.** A streaming resampler feeds a common 22.05 kHz timeline. NumPy-based YIN estimates fundamental frequency (F0) and confidence in centered 1,024-sample windows, 256 samples apart. The engine also tracks RMS level, harmonic content, spectral centroid, flatness, and changes in the spectrum.
+3. **Find gestures.** Pitch continuity, attacks, level changes, and spectral changes help distinguish a new note from movement within a note. In whisper mode, the engine estimates the first two formants (F1 and F2) from broad peaks in the spectral envelope. Stable resonances can bridge a brief pitch dropout. Moving resonances and a changing amplitude envelope can support detection of an articulated whisper even when F0 is absent. The engine leaves F0 undefined for unpitched whispers and paints them in white.
+4. **Move the brush.** Each event becomes a sequence of timed brush positions, widths, pressures, colors, and pigment densities. The pitch trend drives hue and vertical motion. Measured vibrato displaces the brush perpendicular to its path. Smoothed signal level in dBFS controls width on a fixed scale, so microphone gain and distance matter. The timbre setting uses periodicity, harmonic content, spectral flatness, and attacks to vary opacity within a stroke.
+5. **Compose and paint.** Once the performance ends, the `field` layout uses register, dynamics, phrase lengths, pauses, and vocal density to place the gestures. The composition expands with voiced time, then increasingly builds up in layers. In the browser’s timbre mode, local pigment buildup affects how a wash settles and where a thick stroke catches on earlier layers. Pillow produces the final PNG.
 
-- Python
-- NumPy
-- librosa / pYIN
-- SoundFile
-- FFmpeg
-- Pillow
-- python-sounddevice (optional microphone recording)
-- pytest
+### Memory and reproducibility
 
-### Browser edition
+The engine releases processed audio blocks and converts completed phrases into brush commands as it goes. Normal rendering discards their detailed frame histories. For dense paintings, the renderer can work at a reduced internal resolution while keeping the output at 1600 × 900. Long uninterrupted phrases, accumulated brush commands, and optional debug traces still use memory.
 
-- Web Audio API
-- Web Workers
-- Pyodide / WebAssembly
-- NumPy-based YIN pitch estimation
-- FFmpeg WebAssembly
-- GitHub Pages
+Decoding has its own costs. The CLI may use a temporary WAV for media files. The browser streams supported WAV files, can decode short clips in full, and can load the ffmpeg.wasm decoder from a CDN to process longer or unsupported formats locally.
 
-The browser edition reuses the Python brush mapping and rendering implementation.
+Composition and pigment textures are deterministic for the same decoded samples, settings, and software environment. Keep the source recording, options, and dependency versions for repeat experiments. Different decoders or platforms can change samples or PNG bytes. A quiet voice can be missed, and an instrument can be mistaken for a voice.
 
-The Python CLI uses pYIN, while the browser edition uses YIN. Consequently, their pitch estimates and generated artworks may differ.
+</details>
 
 ---
+
+<a name="run-locally"></a>
 
 ## 💻 Run Locally
 
 ### Set up the Python environment
 
+Install [Conda](https://docs.conda.io/projects/conda/en/stable/user-guide/install/index.html) and open a terminal in the repository root. The examples use a macOS or Linux shell. The main environment includes Python 3.13, NumPy, Pillow, SoundFile, and FFmpeg.
+
 ```sh
 conda env create --file environment.yml
 conda run -n voxpicta python -m pip install --no-index --no-deps --no-build-isolation -e .
+conda run -n voxpicta vox-picta --help
 ```
 
-### Generate a painting from an audio file
+### Paint the included recording
 
 ```sh
-conda run -n voxpicta vox-picta recordings/take.wav outputs/take.png
+conda run -n voxpicta vox-picta --whisper web/assets/Happy_Birthday_Vox-Picta.m4a outputs/birthday.png
 ```
+
+Use a new PNG filename for each run. Vox Picta creates missing output directories and refuses to overwrite existing files. Replace the sample with your own audio or video path whenever you like.
+
+The public browser uses `field` composition, the `iwa` palette, timbre-sensitive layering, and cool-edged white whispers. **Run the CLI with `--whisper` to match those painting settings.** The plain CLI defaults to `glaze` layering with whisper detection off. Use `--layers timbre` on its own for voice-sensitive layering without unpitched whispers.
 
 ### Generate a painting from a video
 
@@ -294,17 +336,25 @@ conda install -n voxpicta --override-channels -c conda-forge 'python-sounddevice
 conda run --no-capture-output -n voxpicta vox-picta --record 10 outputs/live.png
 ```
 
-Grant microphone access if prompted.
+Grant microphone access if prompted. The CLI normally analyzes blocks as you record.
 
 ### Run tests
+
+<details>
+<summary>Run the test suite</summary>
 
 ```sh
 conda run -n voxpicta python -m pytest -q
 ```
 
+</details>
+
 ### Build and preview the browser edition
 
-Do not serve `web/` directly. The browser runtime dependencies are generated in `dist/` during the build.
+<details>
+<summary>Build the app and open the developer inspector</summary>
+
+Build the site before serving it. The first build downloads runtime dependencies and bundles them with the app in `dist/`.
 
 ```sh
 conda run -n voxpicta python scripts/build_pages.py
@@ -312,33 +362,35 @@ conda run -n voxpicta python scripts/build_pages.py
 conda run --no-capture-output -n voxpicta python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open http://127.0.0.1:8000/ in your browser.
+Open [the local browser edition](http://127.0.0.1:8000/). The public build excludes the developer inspector.
+
+For a local inspection of the vocal events and their brush commands, build the separate preview and serve it on another port.
+
+```sh
+conda run -n voxpicta python scripts/build_pages.py --preview
+conda run --no-capture-output -n voxpicta python -m http.server 8001 --bind 127.0.0.1 --directory build/preview
+```
+
+Open [the inspector with browser painting settings](http://127.0.0.1:8001/?debug&whisper=1). In the CLI, add `--debug-json outputs/trace.json` to write a new trace file alongside a painting.
+
+</details>
 
 ### Deploy to GitHub Pages
 
+<details>
+<summary>View deployment instructions</summary>
+
 Select **GitHub Actions** as the publishing source under **Settings → Pages**.
 
-Push the source files to `main` or manually run the **Deploy Vox Picta to GitHub Pages** workflow.
+Changes to the web app, Python package, build script, or workflow on `main` trigger **Deploy Vox Picta to GitHub Pages**. You can also run the workflow manually.
 
 The workflow publishes the generated `dist/` directory.
 
----
-
-## ⚙️ Implementation Notes
-
-The Python acoustic analysis pipeline resamples audio to 22.05 kHz and uses centered 2,048-sample windows with a 256-sample hop.
-
-Original acoustic measurements are retained separately from their normalized visual representations.
-
-The current implementation uses relative scaling for several visual parameters. Recording conditions, microphone gain, room acoustics, and pitch estimation errors can therefore influence the resulting artwork.
-
-Accompaniment may also affect the analysis. Vocal source separation is an area of ongoing exploration.
-
-The current mapping and rendering are deterministic within the same software environment.
-
-For exact experimental reproducibility, retain the input recording, software configuration, and dependency versions.
+</details>
 
 ---
+
+<a name="project-history"></a>
 
 ## 📚 Project History
 
@@ -347,10 +399,15 @@ For exact experimental reproducibility, retain the input recording, software con
 | 2026-08-12 | Initial concept documented in a private GitHub repository |
 | 2026-12-12 | Development resumed |
 | 2026-12-14 | Working browser prototype with microphone recording and PNG generation |
+| 2026-12-15 | Unified browser and CLI analysis, streamed audio in blocks, and reduced memory use for longer performances |
+| 2026-12-15 | Introduced one gesture per vocal event, pitch-driven color and motion, staccato dots, shout splashes, and phrase-based composition |
+| 2026-12-15 | Added timbre-sensitive layering, formant-assisted whisper detection, white pigment with a blue-gray bleed, and editable artwork titles in the browser |
 
 The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
 
 ---
+
+<a name="about-the-creator"></a>
 
 ## 👩‍🎨 About the Creator
 
@@ -371,18 +428,21 @@ It is a personal exploration of what becomes possible when these disciplines are
 
 ---
 
+<a name="technical-references"></a>
+
 ## 📖 Technical References
 
-- [librosa](https://librosa.org/)
+- [NumPy](https://numpy.org/)
 - [SoundFile](https://python-soundfile.readthedocs.io/en/latest/)
 - [FFmpeg](https://ffmpeg.org/)
 - [Pillow](https://pillow.readthedocs.io/)
 - [Pyodide](https://pyodide.org/)
 - [ffmpeg.wasm](https://ffmpegwasm.netlify.app/)
-- [Spleeter](https://github.com/deezer/spleeter)
 - [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 
 ---
+
+<a name="copyright"></a>
 
 ## 📜 Copyright
 
