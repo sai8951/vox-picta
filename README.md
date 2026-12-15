@@ -58,7 +58,7 @@ Pick a song you love, or just make a sound and see what happens. You might surpr
 
 An unaccompanied voice makes it easier to see the gestures of the singer. With a band or a backing track, the instruments can leave their own traces in the painting. The browser paints from the full mix. The [local CLI](#optional-vocal-source-separation) can also paint from the extracted voice.
 
-You do not have to be a professional singer. Your voice is the material.
+You don't have to sing well. Your voice is the material.
 
 ### 🔒 Your voice stays yours
 
@@ -120,6 +120,10 @@ A spirited performance might evoke vivid colors and energetic brushstrokes. A qu
 The aim is not to produce a scientific plot disguised as a painting, nor to ask a generative AI model to illustrate a song.
 
 Instead, Vox Picta explores how measurable properties of sound can become the building blocks of artistic expression.
+
+**Deterministic mapping of vocal performance techniques to painterly techniques.**
+
+Rather than simply visualizing sound, Vox Picta translates the expressive techniques of singing into the expressive techniques of painting.
 
 The singer should be able to discover something of their own performance in the resulting artwork — and, above all, enjoy that discovery.
 
