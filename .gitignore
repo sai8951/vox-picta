@@ -4,9 +4,22 @@ __pycache__/
 build/
 dist/
 .DS_Store
+.venv/
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Local artwork, analysis traces and private recordings
+/studio/
+vox-picta*.json
 
 /recordings/
 /outputs/
+*.[Aa][Aa][Cc]
+*.[Ww][Mm][Aa]
+*.[Cc][Aa][Ff]
+*.[Ww][Aa][Vv][Ee]
 *.3[Gg][Pp]
 *.[Ww][Aa][Vv]
 *.[Ff][Ll][Aa][Cc]

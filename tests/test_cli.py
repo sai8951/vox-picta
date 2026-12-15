@@ -70,14 +70,25 @@ def test_microphone_samples_use_the_same_pipeline(
     time_s = np.arange(device_rate) / device_rate
     samples = (0.2 * np.sin(2 * np.pi * 220 * time_s)).astype(np.float32)
 
-    def rec(frames: int, *, samplerate: int, channels: int, dtype: str) -> np.ndarray:
-        assert (frames, samplerate, channels, dtype) == (device_rate, device_rate, 1, "float32")
-        return samples[:, None]
+    class InputStream:
+        def __init__(self, *, samplerate, channels, dtype, latency):
+            assert (samplerate, channels, dtype) == (device_rate, 1, "float32")
+            self.cursor = 0
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            assert self.cursor == device_rate
+
+        def read(self, frames):
+            assert frames < device_rate
+            self.cursor += frames
+            return samples[self.cursor-frames:self.cursor, None], False
 
     fake_device = SimpleNamespace(
         query_devices=lambda *, kind: {"default_samplerate": device_rate},
-        rec=rec,
-        wait=lambda *, ignore_errors: None,
+        InputStream=InputStream,
         PortAudioError=RuntimeError,
     )
     monkeypatch.setitem(sys.modules, "sounddevice", fake_device)

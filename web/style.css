@@ -198,6 +198,31 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
   line-height: 1.65;
   color: var(--muted);
 }
+.duration-guide {
+  width: 100%;
+  margin-top: 14px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.duration-guide strong { color: var(--ink); }
+.duration-guide dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  margin: 9px 0;
+}
+.duration-guide dl > div + div { border-left: 1px solid var(--line); }
+.duration-guide dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.duration-guide dl > div:nth-child(2) { font-weight: 600; color: var(--pine); }
+.duration-guide dl > div:nth-child(2) dd { color: inherit; }
 .input-hint { margin-top: 12px; }
 .drop-hint { margin-top: 3px; }
 .local-file-note {

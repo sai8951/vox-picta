@@ -1,3 +1,5 @@
+import { begin } from "./engine.js";
+import { afterRender } from "./edition.js";
 import { LocalizedError, readRecording } from "./audio.js";
 import { startMicrophone } from "./microphone.js";
 import { silenceImageUrl } from "./silence.js";
@@ -19,10 +21,8 @@ const details = document.querySelector("#art-details");
 const sampleSource = document.querySelector("#sample-source");
 const save = document.querySelector("#save");
 
-const ENGINE_IDLE_MS = 45_000;
+let stoppedAt;
 let imageUrl;
-let artWorker;
-let engineTimeout;
 let statusKey;
 let inputState = "idle";
 let micRequest;
@@ -102,35 +102,9 @@ function showSilence() {
   showImage(url, label, `${label}.png`, "silentAlt");
 }
 
-function releaseEngine() {
-  artWorker?.terminate();
-  artWorker = undefined;
-}
-
-function render(samples) {
-  clearTimeout(engineTimeout);
-  return new Promise((resolve, reject) => {
-    artWorker ??= new Worker(new URL("./art-worker.js", import.meta.url), { type: "module" });
-    const worker = artWorker;
-    worker.onmessage = ({ data }) => {
-      if (data.status) {
-        report(data.status);
-      } else if (data.error) {
-        releaseEngine();
-        reject(new LocalizedError(data.error));
-      } else {
-        worker.onmessage = null;
-        worker.onerror = null;
-        engineTimeout = setTimeout(releaseEngine, ENGINE_IDLE_MS);
-        resolve(data);
-      }
-    };
-    worker.onerror = (event) => {
-      releaseEngine();
-      console.error(event.message);
-      reject(new LocalizedError("engineError"));
-    };
-    worker.postMessage(samples.buffer, [samples.buffer]);
+function startAnalysis(rate) {
+  return begin(rate, (key) => {
+    if (inputState === "processing" || inputState === "stopping") report(key);
   });
 }
 
@@ -139,25 +113,20 @@ async function makeArtwork(file, recordingTitle) {
   const title = recordingTitle ?? (file.name.replace(/\.[^.]+$/u, "") || "Vox Picta");
   setInputState("processing");
   spinner.hidden = false;
-  report("readingAudio");
+  report(recordingTitle ? "analyzing" : "readingAudio");
   try {
-    const samples = await readRecording(file, report);
+    const job = file.finish ? file : await readRecording(file, report, startAnalysis);
     file = null;
-    const result = samples === null || samples.every((value) => value === 0)
-      ? { silent: true } : await render(samples);
-    if (result.silent) {
+    const result = job ? await job.finish() : { voiced: false };
+    if (!result.voiced) {
       showSilence();
-      report("silentReady");
+      report(result.silent ? "zeroReady" : "silentReady");
     } else {
-      if (!result.voiced) {
-        showSilence();
-        report("silentReady");
-        return;
-      }
       const url = URL.createObjectURL(new Blob([result.png], { type: "image/png" }));
       showImage(url, title, `${title}-vox-picta.png`, "generatedAlt");
       report("ready");
     }
+    if (afterRender) await afterRender(art, result, recordingTitle ? stoppedAt : null);
   } catch (error) {
     console.error(error);
     report(error instanceof LocalizedError ? error.key : "fileError", true);
@@ -171,6 +140,7 @@ async function toggleMicrophone() {
   if (inputState === "recording") {
     setInputState("stopping");
     report("micFinishing");
+    stoppedAt = performance.now();
     micSession.stop();
     return;
   }
@@ -188,8 +158,9 @@ async function toggleMicrophone() {
   report("micPermission");
   let recording;
   try {
-    const session = await startMicrophone(request.signal);
+    const session = await startMicrophone(request.signal, startAnalysis);
     if (request.signal.aborted) return;
+    stoppedAt = null;
     micSession = session;
     const started = performance.now();
     setInputState("recording");
@@ -197,7 +168,7 @@ async function toggleMicrophone() {
     updateMicTime(started);
     micClock = setInterval(() => updateMicTime(started), 1000);
     recording = await session.finished;
-    if (!request.signal.aborted && !recording.size) {
+    if (!request.signal.aborted && !recording?.finish && !recording?.size) {
       throw new LocalizedError("micRecordingError");
     }
   } catch (error) {
@@ -208,7 +179,7 @@ async function toggleMicrophone() {
   } finally {
     if (micRequest === request) resetMicrophone();
   }
-  if (!request.signal.aborted && recording?.size) {
+  if (!request.signal.aborted && (recording?.finish || recording?.size)) {
     void makeArtwork(recording, text("micName"));
   }
 }

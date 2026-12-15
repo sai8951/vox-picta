@@ -1,14 +1,15 @@
-"""Acquire audio and prepare a mono signal for analysis."""
+"""Native file and microphone sources. Yield bounded (rate, frames) blocks."""
 
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import librosa
 import numpy as np
 import soundfile as sf
 from numpy.typing import NDArray
+
+from .resample import Resampler
 
 MEDIA_CONTAINERS = frozenset({".3gp", ".avi", ".m4a", ".m4v", ".mkv", ".mov", ".mp4", ".ogv", ".webm"})
 
@@ -24,24 +25,19 @@ class Audio:
 
 
 def load_audio(path: Path) -> Audio:
-    """Load an audio file or decode the first audio track of a media container."""
-    if path.suffix.lower() in MEDIA_CONTAINERS:
-        return _load_container_audio(path)
-    return _load_soundfile(path)
+    """Convenience adapter for callers requesting materialized short clips."""
+    blocks = list(file_blocks(path))
+    if not blocks:
+        raise AudioError("Empty audio stream")
+    return Audio(np.concatenate([samples for _, samples in blocks]), blocks[0][0])
 
 
-def _load_soundfile(path: Path) -> Audio:
-    try:
-        samples, sample_rate = sf.read(path, dtype="float32", always_2d=True)
-    except (OSError, sf.LibsndfileError) as error:
-        raise AudioError(f"Could not read audio from {path}: {error}") from error
-    return Audio(samples, sample_rate)
-
-
-def _load_container_audio(path: Path) -> Audio:
+def file_blocks(path: Path):
+    if path.suffix.lower() not in MEDIA_CONTAINERS:
+        yield from _read(path)
+        return
     if not path.is_file():
         raise AudioError(f"Media file not found: {path}")
-
     with TemporaryDirectory(prefix="vox-picta-") as directory:
         decoded = Path(directory) / "audio.wav"
         command = [
@@ -51,10 +47,8 @@ def _load_container_audio(path: Path) -> Audio:
             "-c:a", "pcm_f32le", "-rf64", "auto", str(decoded),
         ]
         try:
-            subprocess.run(
-                command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                encoding="utf-8", errors="replace",
-            )
+            subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                           encoding="utf-8", errors="replace")
         except FileNotFoundError as error:
             raise AudioError("This media format requires FFmpeg on PATH.") from error
         except subprocess.CalledProcessError as error:
@@ -62,46 +56,56 @@ def _load_container_audio(path: Path) -> Audio:
             if "matches no streams" in details:
                 raise AudioError(f"No audio track found in {path}") from error
             raise AudioError(f"Could not extract audio from {path}: {details}") from error
-        return _load_soundfile(decoded)
+        yield from _read(decoded)
 
 
-def record_audio(seconds: int) -> Audio:
-    """Capture mono audio from the default input device at its native rate."""
+def _read(path):
+    try:
+        with sf.SoundFile(path) as source:
+            for block in source.blocks(blocksize=16384, dtype="float32", always_2d=True):
+                yield source.samplerate, block
+    except (OSError, sf.LibsndfileError) as error:
+        raise AudioError(f"Could not read audio from {path}: {error}") from error
+
+
+def microphone_blocks(seconds: int):
     if seconds <= 0:
         raise AudioError("Recording duration must be a positive number of seconds.")
     try:
         import sounddevice as sd
     except (ImportError, OSError) as error:
         raise AudioError("Microphone recording requires python-sounddevice and PortAudio.") from error
-
     try:
-        device = sd.query_devices(kind="input")
-        sample_rate = round(device["default_samplerate"])
-        samples = sd.rec(seconds * sample_rate, samplerate=sample_rate, channels=1, dtype="float32")
-        status = sd.wait(ignore_errors=False)
+        rate = round(sd.query_devices(kind="input")["default_samplerate"])
+        remaining = seconds*rate
+        with sd.InputStream(samplerate=rate, channels=1, dtype="float32", latency="high") as mic:
+            while remaining:
+                count = min(4096, remaining)
+                block, overflow = mic.read(count)
+                if overflow:
+                    raise AudioError("Recording had an audio buffer overflow.")
+                yield rate, block
+                remaining -= count
     except (sd.PortAudioError, ValueError) as error:
         raise AudioError(f"Could not record from the default input: {error}") from error
-    if status:
-        raise AudioError(f"Recording had an audio buffer error: {status}")
-    return Audio(samples, sample_rate)
+
+
+def record_audio(seconds: int) -> Audio:
+    """Compatibility for clients explicitly requesting a materialized clip."""
+    blocks = list(microphone_blocks(seconds))
+    return Audio(np.concatenate([block for _, block in blocks]), blocks[0][0])
 
 
 def mono_samples(audio: Audio, sample_rate: int) -> NDArray[np.float32]:
-    """Accept mono samples or an array shaped (frames, channels)."""
-    samples = audio.samples
-    if samples.size == 0:
-        raise AudioError("The audio is empty.")
-    if samples.ndim not in (1, 2) or audio.sample_rate <= 0:
-        raise AudioError("Expected mono or frame-by-channel audio with a positive sample rate.")
-    if not np.all(np.isfinite(samples)):
-        raise AudioError("The audio contains non-finite samples.")
-
-    if samples.ndim == 2:
-        samples = samples.mean(axis=1, dtype=np.float64).astype(np.float32)
-    if audio.sample_rate != sample_rate:
-        samples = librosa.resample(
-            samples, orig_sr=audio.sample_rate, target_sr=sample_rate, res_type="soxr_hq"
-        )
-    if not np.all(np.isfinite(samples)):
-        raise AudioError("Resampling produced non-finite audio samples.")
-    return samples
+    """Prepare an in-memory clip using the same clock as the streaming adapters."""
+    data = audio.samples
+    if not data.size or data.ndim not in (1, 2) or not np.isfinite(data).all():
+        raise AudioError("Expected nonempty finite mono or frame-by-channel samples.")
+    if data.ndim == 2:
+        data = data.mean(axis=1, dtype=np.float64)
+    if min(audio.sample_rate, sample_rate) <= 0:
+        raise AudioError("Invalid sample rate")
+    converter = Resampler(audio.sample_rate, sample_rate)
+    blocks = [converter.push(data[i:i+8192].astype(np.float32)) for i in range(0, len(data), 8192)]
+    blocks.append(converter.push(np.empty(0, np.float32), final=True))
+    return np.concatenate(blocks)

@@ -1,0 +1,4 @@
+#inspector { padding-block: 2rem; font: 14px/1.6 monospace; }
+#inspector form { display: flex; flex-wrap: wrap; gap: 1rem; }
+#inspector :is(button, select, input, a) { color: inherit; padding: .4rem; border: 1px solid #abbdb2; }
+#inspector canvas { display: block; width: 100%; background: #fff; margin-block: 1rem; cursor: crosshair; }
