@@ -32,6 +32,13 @@ let micSession;
 let micClock;
 const sampleAudio = new Audio("./assets/Happy_Birthday_Vox-Picta.m4a");
 
+document.querySelector(".wordmark").addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (inputState === "idle" || inputState === "requesting") return;
+  const key = inputState === "recording" ? "leaveMic" : "leaveProcessing";
+  if (!window.confirm(text(key))) event.preventDefault();
+});
+
 sampleSource.addEventListener("click", (event) => {
   event.preventDefault();
   if (sampleAudio.paused) {
@@ -168,7 +175,7 @@ async function makeArtwork(file, fromMic = false) {
       report(result.silent ? "zeroReady" : "silentReady");
     } else {
       const url = URL.createObjectURL(new Blob([result.png], { type: "image/png" }));
-      showImage(url, fromMic ? text("micName") : `${title}-vox-picta`, "generatedAlt");
+      showImage(url, fromMic ? text("micName") : title, "generatedAlt");
       artTitle.dataset.microphone = String(fromMic);
       report("ready");
     }
