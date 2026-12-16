@@ -27,13 +27,13 @@ const updateShare = setupSharing(art);
 // Only move the site links. The guide can shift as instructions or status text wrap.
 const guide = document.querySelector(".recording-guide");
 const hint = document.querySelector(".gallery .save-hint");
+const caption = document.querySelector(".art-caption");
 const siteShare = document.querySelector(".site-share");
 const alignDividers = new ResizeObserver(() => {
-  const lastRow = hint.hidden ? document.querySelector(".art-caption") : hint;
-  const gap = guide.getBoundingClientRect().top - lastRow.getBoundingClientRect().bottom;
+  const gap = guide.getBoundingClientRect().top - caption.getBoundingClientRect().bottom;
   siteShare.style.setProperty("--guide-gap", gap + "px");
 });
-for (const block of document.querySelectorAll(".intro, .gallery-heading, .art-frame, .art-caption, .gallery .save-hint")) {
+for (const block of document.querySelectorAll(".intro, .gallery-heading, .art-frame, .art-caption")) {
   alignDividers.observe(block);
 }
 

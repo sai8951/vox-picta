@@ -171,6 +171,26 @@ async function main() {
     assert.equal(await page.locator(".extension").textContent(), ".png");
     assert.equal(await page.locator("#art-details").textContent(), "1600 × 900 (px)");
     await page.locator(".wordmark").screenshot({path:path.join(folder,"wordmark-mobile.png")});
+    const touch = await page.context().newCDPSession(page);
+    await touch.send("Emulation.setTouchEmulationEnabled",{enabled:true});
+    for (const lang of ["en","ja"]) {
+      await page.click("[data-language="+lang+"]");
+      const hintBox = await saveHint.boundingBox();
+      const headingBox = await galleryTitle.boundingBox();
+      const frame = await page.locator(".art-frame").boundingBox();
+      assert(hintBox.x >= headingBox.x + headingBox.width && hintBox.y + hintBox.height <= frame.y);
+      assert(Math.abs(hintBox.x + hintBox.width - frame.x - frame.width) < 1);
+      await page.locator(".gallery").screenshot({path:path.join(folder,"gallery-touch-"+lang+".png")});
+    }
+    await touch.send("Emulation.setTouchEmulationEnabled",{enabled:false});
+    await touch.detach();
+    await page.setViewportSize({width:1440,height:1000});
+    for (const lang of ["en","ja"]) {
+      await page.click("[data-language="+lang+"]");
+      await page.locator(".gallery").screenshot({path:path.join(folder,"gallery-pc-"+lang+".png")});
+      await page.screenshot({path:path.join(folder,"desktop-"+lang+".png"),fullPage:true});
+    }
+    await page.setViewportSize({width:390,height:844});
     await page.locator(".gallery").screenshot({path:path.join(folder,"caption-mobile.png")});
     await require("./share.cjs")(page, folder);
     await title.fill("春の声.png");
@@ -206,7 +226,7 @@ async function main() {
     await page.locator(".wordmark").screenshot({path:path.join(folder,"wordmark-desktop.png")});
     for (const lang of ["en","ja"]) {
       await page.click("[data-language="+lang+"]");
-      assert.equal(await galleryTitle.textContent(),lang==="en" ? "Your artwork" : "あなたの作品");
+      assert.equal(await galleryTitle.textContent(),lang==="en" ? "Your Artwork" : "あなたの作品");
       for (const width of [900,1280,1440]) {
         await page.setViewportSize({width,height:900});
         await page.waitForFunction(() => {

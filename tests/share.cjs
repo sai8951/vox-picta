@@ -89,12 +89,11 @@ module.exports = async function checkSharing(page, folder) {
   }
 
   const cdp = await page.context().newCDPSession(page);
-  async function checkHints(desktop, mobile) {
+  async function checkHints(desktop, mobile, galleryMobile = mobile) {
     for (const enabled of [false,true]) {
       await cdp.send("Emulation.setTouchEmulationEnabled",{enabled});
-      for (const hint of await page.locator(".save-hint").all()) {
-        assert.equal(await hint.innerText(),enabled ? mobile : desktop);
-      }
+      assert.equal(await page.locator(".gallery .save-hint").innerText(),enabled ? galleryMobile : desktop);
+      assert.equal(await dialog.locator(".save-hint").innerText(),enabled ? mobile : desktop);
     }
     await cdp.send("Emulation.setTouchEmulationEnabled",{enabled:false});
   }
@@ -226,7 +225,7 @@ module.exports = async function checkSharing(page, folder) {
   await title.fill("Evening & light");
   await share.click();
   await preview.waitFor();
-  await checkHints("Click the artwork to save it at full resolution","Long-press the artwork to save it at full resolution");
+  await checkHints("Click the artwork to save it at full resolution","Long-press the artwork to save it at full resolution","Long-press to save");
   await cdp.detach();
   assert(await native.isDisabled());
   assert.equal(await native.getAttribute("aria-label"),"Share image");

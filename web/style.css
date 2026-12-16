@@ -303,7 +303,15 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
   gap: 15px;
 }
 .gallery-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   margin-block-end: var(--preview-heading-gap);
+}
+.gallery-heading .save-hint { margin: 0; text-wrap: balance; }
+#gallery-title {
+  flex: none;
   font-size: 13px;
   font-weight: 600;
   line-height: var(--preview-heading-height);
@@ -404,10 +412,10 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
 #art, #share-preview { -webkit-touch-callout: default; }
 img[data-named-save] { cursor: pointer; }
 img[data-named-save]:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
-[data-i18n="touchHint"] { display: none; }
+[data-i18n="touchHint"], [data-i18n="galleryTouchHint"] { display: none; }
 @media (pointer: coarse) {
   [data-i18n="clickHint"] { display: none; }
-  [data-i18n="touchHint"] { display: inline; }
+  [data-i18n="touchHint"], [data-i18n="galleryTouchHint"] { display: inline; }
 }
 .save-hint {
   margin-top: 8px;
