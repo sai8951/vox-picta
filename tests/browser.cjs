@@ -153,6 +153,7 @@ async function main() {
     assert.equal(await page.locator("#art").evaluate(el => el.naturalWidth), 1600);
     assert(await title.isHidden());
     assert(await save.isHidden());
+    assert(await page.locator("#share").isHidden());
     const published = await run(demo, "published");
     assert(published.png.equals(reference.png));
     assert.equal(await page.locator("#inspector").count(), 0);
@@ -163,6 +164,7 @@ async function main() {
     assert.equal(await page.locator("#art-details").textContent(), "1600 × 900 (px)");
     await page.locator(".wordmark").screenshot({path:path.join(folder,"wordmark-mobile.png")});
     await page.locator(".gallery").screenshot({path:path.join(folder,"caption-mobile.png")});
+    await require("./share.cjs")(page, folder);
     await title.fill("春の声.png");
     await title.press("Enter");
     assert.equal(await title.inputValue(), "春の声");
@@ -237,6 +239,7 @@ async function main() {
       assert.equal(page.url(), release);
       assert(await page.locator("#sample-title").isVisible());
       assert(await save.isHidden());
+      assert(await page.locator("#share").isHidden());
       assert(await title.isHidden());
     }
     await home.hover();

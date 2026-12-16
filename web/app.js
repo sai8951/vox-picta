@@ -3,6 +3,7 @@ import { afterRender } from "./edition.js";
 import { LocalizedError, readRecording } from "./audio.js";
 import { startMicrophone } from "./microphone.js";
 import { silenceImageUrl } from "./silence.js";
+import { shareFile, SITE_URL } from "./share.js";
 
 const { LANGUAGE_CHANGE, text } = window.voxPictaLanguage;
 const fileInput = document.querySelector("#recording");
@@ -22,6 +23,26 @@ const artTitle = document.querySelector("#art-title");
 const details = document.querySelector("#art-details");
 const sampleSource = document.querySelector("#sample-source");
 const save = document.querySelector("#save");
+const share = document.querySelector("#share");
+const otherShare = document.querySelector("#share-other");
+const openX = document.querySelector("#open-x");
+const openInstagram = document.querySelector("#open-instagram");
+const shareX = document.querySelector("#share-x");
+const shareHelp = document.querySelector("#share-help");
+let saveBeforeX;
+let sharedFile;
+// Site links never include the local artwork, its title or the current page query.
+const encodedSite = encodeURIComponent(SITE_URL);
+openX.href = "https://x.com/intent/tweet?url=" + encodedSite;
+document.querySelector("#site-x").href = openX.href;
+document.querySelector("#site-facebook").href =
+  "https://www.facebook.com/sharer/sharer.php?u=" + encodedSite;
+document.querySelector("#share-line").href =
+  "https://social-plugins.line.me/lineit/share?url=" + encodedSite;
+const options = document.querySelector("#share-options");
+const saveShare = document.querySelector("#save-share");
+const shareStatus = document.querySelector("#share-status");
+const siteUrl = document.querySelector("#site-url");
 
 let stoppedAt;
 let imageUrl;
@@ -113,9 +134,11 @@ function safeTitle(value) {
 
 function syncName(commit = false) {
   const title = safeTitle(artTitle.value) || artTitle.defaultValue;
+  if (save.download !== title + ".png") clearShare();
   if (commit) artTitle.value = title;
   artTitle.parentElement.dataset.title = artTitle.value;
   save.download = title + ".png";
+  return title;
 }
 
 let beforeEdit;
@@ -132,6 +155,137 @@ artTitle.addEventListener("keydown", (event) => {
 });
 save.addEventListener("click", () => syncName(true));
 
+function shareMessage(key) {
+  if (key) shareStatus.dataset.i18n = key;
+  else delete shareStatus.dataset.i18n;
+  shareStatus.textContent = key ? text(key) : "";
+}
+
+function clearShare() {
+  if (saveShare.hasAttribute("href")) {
+    URL.revokeObjectURL(saveShare.href);
+    saveShare.removeAttribute("href");
+  }
+  options.hidden = true;
+  share.setAttribute("aria-expanded", "false");
+  sharedFile = undefined;
+  openX.hidden = true;
+  openInstagram.hidden = true;
+  siteUrl.hidden = true;
+  shareMessage();
+}
+
+art.addEventListener("load", () => {
+  if (art.src === imageUrl) share.disabled = false;
+});
+
+share.addEventListener("click", () => {
+  if (!options.hidden) return clearShare();
+  const title = syncName(true);
+  clearShare();
+  try {
+    sharedFile = shareFile(art, title);
+    saveShare.href = URL.createObjectURL(sharedFile);
+    saveShare.download = sharedFile.name;
+  } catch {
+    shareMessage("shareError");
+    return;
+  }
+  otherShare.hidden = true;
+  try {
+    otherShare.hidden = !(navigator.share && navigator.canShare?.({ files: [sharedFile] }));
+  } catch {
+    // The local copy and download actions still work without native sharing.
+  }
+  // A narrow desktop window still supports keyboard paste. Choose once per menu
+  // so the instructions and the X action always agree.
+  saveBeforeX = navigator.userAgentData?.mobile || matchMedia("(pointer: coarse)").matches
+    || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const helpKey = saveBeforeX ? (otherShare.hidden ? "shareMobileSave" : "shareMobile") : "shareHelp";
+  shareHelp.dataset.i18n = helpKey;
+  shareHelp.textContent = text(helpKey);
+  options.hidden = false;
+  share.setAttribute("aria-expanded", "true");
+  shareX.focus();
+});
+
+options.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    clearShare();
+    share.focus();
+  }
+});
+
+otherShare.addEventListener("click", async () => {
+  const file = sharedFile;
+  shareMessage();
+  try {
+    await navigator.share({ files: [file], title: artTitle.value, url: SITE_URL });
+  } catch (error) {
+    if (error.name !== "AbortError" && sharedFile === file) shareMessage("shareUnavailable");
+  }
+});
+
+async function copyImage(forX) {
+  const file = sharedFile;
+  openX.hidden = true;
+  openInstagram.hidden = true;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": file })]);
+  } catch {
+    if (sharedFile !== file) return;
+    shareMessage("copyFailed");
+    openX.hidden = !forX;
+    return;
+  }
+  if (sharedFile !== file) return;
+  shareMessage(forX ? "pasteX" : "imageCopied");
+  if (forX) openComposer();
+}
+
+function openComposer() {
+  // Clipboard or download prompts may consume activation. Keep a direct link if blocked.
+  const tab = window.open("about:blank", "_blank");
+  if (tab) {
+    tab.opener = null;
+    tab.location.replace(openX.href);
+  } else {
+    openX.hidden = false;
+    openX.focus();
+  }
+}
+
+shareX.addEventListener("click", () => {
+  if (!saveBeforeX) return copyImage(true);
+  openInstagram.hidden = true;
+  openX.hidden = true;
+  saveShare.click();
+  shareMessage("attachX");
+  openComposer();
+});
+document.querySelector("#copy-image").addEventListener("click", () => copyImage(false));
+document.querySelector("#share-instagram").addEventListener("click", () => {
+  saveShare.click();
+  openX.hidden = true;
+  openInstagram.hidden = false;
+  shareMessage("instagramHelp");
+  openInstagram.focus();
+});
+
+document.querySelector("#copy-url").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(SITE_URL);
+    if (!options.hidden) shareMessage("copied");
+  } catch {
+    if (options.hidden) return;
+    siteUrl.value = SITE_URL;
+    siteUrl.hidden = false;
+    siteUrl.focus();
+    siteUrl.select();
+    shareMessage("manualCopy");
+  }
+});
+
 function setDefaultTitle(title, preserveEdit = false) {
   const edited = preserveEdit && artTitle.value !== artTitle.defaultValue;
   artTitle.defaultValue = safeTitle(title) || "Vox Picta";
@@ -140,6 +294,9 @@ function setDefaultTitle(title, preserveEdit = false) {
 }
 
 function showImage(url, title, altKey, preserveEdit = false) {
+  clearShare();
+  share.hidden = false;
+  share.disabled = true;
   const previousUrl = imageUrl;
   imageUrl = url;
   art.src = imageUrl;

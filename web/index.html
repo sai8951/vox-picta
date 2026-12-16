@@ -47,7 +47,7 @@
           </button>
         </div>
         <time id="mic-time" class="mic-time" datetime="PT0S" hidden>0:00</time>
-        <p id="mic-privacy-note" class="mic-privacy-note" data-i18n="micPrivacy">マイクの音声は端末内で一時的に使い、絵ができたら破棄します。歌唱後ダウンロードできるのはPNG画像だけです。</p>
+        <p id="mic-privacy-note" class="mic-privacy-note" data-i18n="micPrivacy">音声は端末内で処理し、作品ができたら破棄します。共有するのは作品名入りのPNG画像とサイトのURLです。</p>
         <div id="duration-guide" class="duration-guide">
           <strong data-i18n="durationLabel">音声の長さの目安</strong>
           <dl>
@@ -94,22 +94,55 @@
       <div class="art-frame">
         <img id="art" src="./assets/Happy_Birthday_Vox-Picta.png" width="1600" height="900" data-i18n-alt="sampleAlt" alt="Happy Birthday Vox-Picta">
       </div>
-      <figcaption class="art-caption">
-        <div class="caption-text">
-          <p id="sample-title" class="art-title" lang="en">Happy Birthday Vox-Picta</p>
-          <a id="sample-source" class="caption-detail sample-source" href="./assets/Happy_Birthday_Vox-Picta.m4a" data-i18n="sampleArtist" aria-pressed="false">歌唱 斎藤さい (sai8951)</a>
-          <label id="filename" class="art-title filename" hidden>
-            <span class="title-stem">
-              <input id="art-title" type="text" maxlength="251" size="1" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="保存する作品名（拡張子を除く）" data-i18n-label="editTitle">
-            </span>
-            <span class="extension" aria-hidden="true">.png</span>
-            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m4 16-1 5 5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16Z M15 5l4 4 M4 16l4 4"/>
-            </svg>
-          </label>
-          <p id="art-details" class="caption-detail" hidden>1600 × 900 (px)</p>
+      <figcaption>
+        <div class="art-caption">
+          <div class="caption-text">
+            <p id="sample-title" class="art-title" lang="en">Happy Birthday Vox-Picta</p>
+            <a id="sample-source" class="caption-detail sample-source" href="./assets/Happy_Birthday_Vox-Picta.m4a" data-i18n="sampleArtist" aria-pressed="false">歌唱 斎藤さい (sai8951)</a>
+            <label id="filename" class="art-title filename" hidden>
+              <span class="title-stem">
+                <input id="art-title" type="text" maxlength="251" size="1" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="保存する作品名（拡張子を除く）" data-i18n-label="editTitle">
+              </span>
+              <span class="extension" aria-hidden="true">.png</span>
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m4 16-1 5 5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16Z M15 5l4 4 M4 16l4 4"/>
+              </svg>
+            </label>
+            <p id="art-details" class="caption-detail" hidden>1600 × 900 (px)</p>
+          </div>
+          <div class="art-actions">
+            <button id="share" aria-expanded="false" aria-controls="share-options" type="button" class="button save" hidden disabled>
+              <span data-i18n="share">シェア</span>
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/>
+              </svg>
+            </button>
+            <a id="save" class="button save" download hidden><span data-i18n="savePng">PNGを保存</span> <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
-        <a id="save" class="button save" download hidden><span data-i18n="savePng">PNGを保存</span> <span aria-hidden="true">↓</span></a>
+        <div class="share-options" id="share-options" hidden>
+          <div class="share-group" role="group" aria-labelledby="share-art-label">
+            <p class="share-heading" id="share-art-label" data-i18n="shareArt">作品をシェア</p>
+            <button id="share-other" type="button" data-i18n="shareOther">アプリで共有</button>
+            <button id="share-x" type="button" data-i18n="shareX">Xでシェア</button>
+            <button id="share-instagram" type="button">Instagram</button>
+            <button id="copy-image" type="button" data-i18n="copyImage">画像をコピー</button>
+            <a id="save-share" download data-i18n="saveShare">画像を保存</a>
+            <p id="share-help" data-i18n="shareHelp">Xではクリップボードにコピーされた画像を投稿欄に貼り付けてください。Instagramでは画像を保存してから投稿します。</p>
+            <a id="open-x" target="_blank" rel="noopener noreferrer" data-i18n="openX" hidden>Xの投稿画面を開く</a>
+            <a id="open-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" data-i18n="openInstagram" hidden>Instagramを開く</a>
+          </div>
+          <div class="share-group" role="group" aria-labelledby="share-site-label">
+            <p class="share-heading" id="share-site-label" data-i18n="shareSite">Vox Pictaを紹介</p>
+            <a id="site-x" target="_blank" rel="noopener noreferrer">X</a>
+            <a id="site-facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+            <a id="share-line" target="_blank" rel="noopener noreferrer">LINE</a>
+            <button id="copy-url" type="button" data-i18n="copyUrl">サイトURLをコピー</button>
+            <p data-i18n="siteHelp">公開サイトのURLだけを共有します。作品や作品名は含まれません。</p>
+            <input id="site-url" type="text" readonly hidden aria-label="Vox Picta URL">
+          </div>
+        </div>
+        <p id="share-status" role="status"></p>
       </figcaption>
     </figure>
   </main>

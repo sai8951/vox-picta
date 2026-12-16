@@ -403,6 +403,64 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
   background: #fffcf5;
 }
 .save:hover { background: #edf1e7; }
+.art-actions {
+  display: flex;
+  gap: 10px;
+}
+.art-actions { flex: none; }
+.art-actions .save { padding-inline: 14px; }
+.save:disabled { opacity: .55; cursor: wait; }
+.share-options {
+  margin-top: 14px;
+  padding: 12px;
+  background: #fffcf5;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.share-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.share-group + .share-group {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.share-group .share-heading {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font: 18px/1.4 var(--serif);
+}
+.share-options :is(button, a) {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--pine);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.share-options :is(button, a):hover { background: #edf1e7; }
+.share-options button:focus-visible { outline: 2px solid #8a4637; }
+#share-other { grid-column: 1 / -1; }
+@container (min-width: 580px) {
+  .share-group { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.share-options p, #site-url, #open-x, #open-instagram { grid-column: 1 / -1; }
+.share-options p { margin-top: 6px; font-size: 13px; line-height: 1.6; }
+.share-options, #share-status { font-size: 14px; color: var(--muted); }
+#site-url { padding: 10px; font-size: 16px; }
+#share-status:not(:empty) { margin-top: 10px; }
+.gallery { container-type: inline-size; }
+@container (max-width: 510px) {
+  .art-caption { flex-direction: column; align-items: stretch; gap: 13px; }
+  .art-actions .save { flex: 1 0 auto; padding-inline: 10px; }
+}
 
 @media (max-width: 860px) {
   .shell { width: min(100% - 48px, 680px); }
@@ -423,6 +481,7 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
 @media (max-width: 480px) {
   .header-actions .privacy { display: none; }
   .art-caption { flex-direction: column; align-items: stretch; gap: 13px; }
+  .art-actions .save { flex: 1 0 auto; }
   .filename { min-height: 44px; align-items: center; }
   .extension { line-height: 1.5; }
 }
