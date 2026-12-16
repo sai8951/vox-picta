@@ -132,7 +132,7 @@ module.exports = async function checkSharing(page, folder) {
   }));
   assert.deepEqual(payloads,[{}]);
   assert.equal(await page.evaluate(()=>window.shares.at(-1).data.files[0].name),"春の声_with-caption.png");
-  await checkHints("画像をクリックして作品名で原寸保存。","画像を長押しして原寸保存。");
+  await checkHints("作品をクリックして原寸保存","作品を長押しして原寸保存");
   const height = await checkFile("春の声","share");
   const saved = await downloadImage("#share-preview","春の声_with-caption.png");
   assert(saved.equals(fs.readFileSync(path.join(folder,"share.png"))));
@@ -226,7 +226,7 @@ module.exports = async function checkSharing(page, folder) {
   await title.fill("Evening & light");
   await share.click();
   await preview.waitFor();
-  await checkHints("Click the image to save it at full resolution with the artwork title as the filename.","Long-press the image to save it at full resolution.");
+  await checkHints("Click the artwork to save it at full resolution","Long-press the artwork to save it at full resolution");
   await cdp.detach();
   assert(await native.isDisabled());
   assert.equal(await native.getAttribute("aria-label"),"Share image");
