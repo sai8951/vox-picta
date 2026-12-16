@@ -17,6 +17,8 @@ node_modules/
 /studio/
 vox-picta*.json
 
+/heritage/
+
 /recordings/
 /outputs/
 *.[Aa][Aa][Cc]
@@ -51,6 +53,9 @@ vox-picta*.json
 !/docs/images/happy-birthday-mix.png
 !/docs/images/happy-birthday-vocals.png
 !/docs/images/happy-birthday-underpainting.png
+!/docs/images/happy-birthday-iwa.png
+!/docs/images/happy-birthday-hue.png
+!/docs/images/happy-birthday-mineral.png
 
 # Optional local separation weights
 /pretrained_models/

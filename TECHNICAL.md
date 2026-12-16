@@ -230,6 +230,15 @@ For example, `hue` and `mineral` each place 14 of their 17 reference colors betw
 | `hue` | Sweeps through nearly a full color wheel between C3 and F5. As pitch rises, violet gives way to blue, green, yellow, and red. The voice also controls how vivid each color looks. |
 | `mineral` | Blends 17 earthy colors. The middle register moves from deep blue at A3 through teal and moss green to ochre at G4 and burnt orange at A4. Higher notes turn toward plum. |
 
+**Happy Birthday in three palettes**
+
+The [same solo recording](web/assets/Happy_Birthday_Vox-Picta.m4a) produced the same 23 brushstrokes in all three paintings. Only `palette` changed. Follow the stroke just above the center of each painting, or click an image to see it at full size.
+
+| `iwa` | `hue` | `mineral` |
+| :---: | :---: | :---: |
+| [![Blue and turquoise strokes with a golden accent.](docs/images/happy-birthday-iwa.png)](docs/images/happy-birthday-iwa.png) | [![Deep blue strokes shifting through cyan to bright green.](docs/images/happy-birthday-hue.png)](docs/images/happy-birthday-hue.png) | [![Blue and teal strokes with a moss-green accent.](docs/images/happy-birthday-mineral.png)](docs/images/happy-birthday-mineral.png) |
+| *A golden stroke stands out against cool blues.* | *The same stroke turns bright green above the cyan.* | *Moss green sits above softer shades of teal.* |
+
 #### Layers
 
 **What happens when two marks overlap?** Imagine a red stroke crossing an earlier blue one. A thin red stroke lets blue show through. A thick one can cover it. This setting controls how much color builds up and which details remain visible.
