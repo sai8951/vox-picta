@@ -90,13 +90,18 @@ class Style:
     accent_priority: float = .85
     layer_budget: float = 3.6
     raster_budget: float = 4.5
-    # Semitones relative to A3. Unwrapped hue in degrees.
-    pitches: tuple = (-22, -8, 0, 9, 18, 29, 40)
+    # Fixed semitones from A3. Concentrate the color changes between C3 and F5.
+    pitches: tuple = (-22, -9, -6, -3, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 29, 40)
     iwa_pitches: tuple = _IWA_PITCHES
     iwa: tuple = _IWA
-    hues: tuple = (351, 311, 246, 174, 139, 74, 30)
-    minerals: tuple = ((154, 39, 59), (126, 45, 125), (45, 61, 161), (12, 123, 132),
-                       (44, 145, 104), (199, 166, 58), (217, 95, 43))
+    # Unwrapped degrees keep the transition through red continuous.
+    hues: tuple = (351, 323, 296, 269, 240, 217, 193, 166, 138, 110, 83, 60, 39, 18, -3, -21, -35)
+    minerals: tuple = (
+        (104, 32, 52), (171, 51, 59), (133, 44, 99), (82, 55, 132),
+        (45, 79, 150), (22, 117, 143), (18, 142, 112), (62, 134, 79),
+        (126, 143, 65), (189, 148, 58), (207, 110, 45), (186, 66, 45),
+        (147, 42, 63), (134, 65, 103), (96, 70, 128), (69, 59, 103), (49, 38, 77),
+    )
 
     @property
     def paint_white(self):

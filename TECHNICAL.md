@@ -1,3 +1,5 @@
+<a name="top"></a>
+
 # 🛠️ Vox Picta — Technical Documentation
 
 [← Back to Vox Picta](README.md)
@@ -8,6 +10,8 @@
   - [Supported input file extensions](#supported-input-file-extensions)
   - [Run from a YAML file](#run-from-a-yaml-file)
   - [Run with command-line arguments](#run-with-command-line-arguments)
+- [Painting Style Settings](#painting-style-settings)
+  - [Layout](#layout) · [Palette](#palette) · [Layers](#layers) · [Whisper](#whisper)
 - [Optional Vocal Source Separation](#optional-vocal-source-separation)
 - [Technical References](#technical-references)
 
@@ -32,6 +36,8 @@ The engine releases processed audio blocks and converts completed phrases into b
 Decoding has its own costs. The CLI may use a temporary WAV for media files. The browser streams supported WAV files, can decode short clips in full, and can load the ffmpeg.wasm decoder from a CDN to process longer or unsupported formats locally.
 
 Composition and pigment textures are deterministic for the same decoded samples, settings, and software environment. Keep the source recording, options, and dependency versions for repeat experiments. Different decoders or platforms can change samples or PNG bytes. A quiet voice can be missed, and an instrument can be mistaken for a voice.
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
 
 ---
 
@@ -78,6 +84,8 @@ Both CLI methods accept the same audio and video files.
 
 FFmpeg reads the first audio track from M4A and the video formats above. Video frames have no effect on the painting. SoundFile reads other audio files. The codecs available in your installation determine which files can be decoded.
 
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
 ### Run from a YAML file
 
 #### Prepare your local settings once
@@ -87,6 +95,8 @@ After [setting up the Python environment](#set-up-the-python-environment), copy 
 ```bash
 cp -n config/cli_config_example.yaml config/cli_config.yaml
 ```
+
+The [painting style settings](#painting-style-settings) at the end of the file control where marks appear, how they overlap, and how the voice turns into color.
 
 #### Choose your input
 
@@ -143,6 +153,8 @@ Vox Picta creates missing output directories and prints the saved path. Repeated
 
 Set `debug_json: true` to save a matching trace such as `birthday_001.json` beside the PNG. You can also specify a separate JSON path. If either name is taken, both files advance to the next available number.
 
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
 ### Run with command-line arguments
 
 This method needs no YAML file. In a new terminal, open the repository and activate the environment.
@@ -177,6 +189,75 @@ After [microphone setup](#microphone-setup), use `--until-enter` to sing without
 ```bash
 vox-picta --until-enter outputs/live.png
 ```
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
+### Painting Style Settings
+
+The browser uses the four settings below. To try a different style locally, edit these lines in `config/cli_config.yaml`. Each line is a top-level YAML key.
+
+```yaml
+# Painting style settings
+layout: field
+palette: iwa
+layers: timbre
+whisper: cool
+```
+
+#### Layout
+
+**Where do the marks go?** Choose how the painting uses the space on the page. With just one or two notes, several layouts can look alike. Try a recording with several phrases and pauses to see the difference.
+
+| `layout` | What you’ll see |
+| --- | --- |
+| `field` | Notes at similar pitches and volumes tend to gather in the same areas, even when sung at different times. A repeated chorus can add color to an earlier cluster. |
+| `sweep` | The brush travels back and forth across the page in broad passes. A pause lets it travel farther before the next mark. |
+| `phrase` | Groups of notes follow curves shaped by the rise and fall of the melody. Pauses and changes in volume help steer each group. |
+| `spiral` | Marks travel around the center at a changing distance, forming loose loops. Higher notes pull the path upward. |
+| `current` | The path weaves from side to side while rising and falling at a different rate. Longer passages can cross back over earlier ones. |
+
+#### Palette
+
+**What color is a note?** All three palettes use absolute pitch. A given note starts from the same base color across songs within a palette. Voice quality can still change how bright that color looks.
+
+**Why does color change faster in the middle register?** Each palette spans B1–C♯7. Within that range, certain pitches have fixed reference colors. Vox Picta blends smoothly between them. The reference colors sit closer together around C3–F5, so even a small step in the melody can produce a visible shift. Near the low and high ends, the same step generally changes the color more gradually.
+
+For example, `hue` and `mineral` each place 14 of their 17 reference colors between C3 and F5, including both endpoints. The spacing is 2–3 semitones inside this range and 9–13 semitones outside it. These positions stay fixed even if a singer uses only a few notes. A4 gets the same base color whether it is the highest note in one song or the lowest in another.
+
+| `palette` | How pitch becomes color |
+| --- | --- |
+| `iwa` | Inspired by Japanese mineral pigments (*iwa-enogu*). Closely spaced colors from C3 to F5 give small pitch changes distinct shades, from deep blue at A3 through blue-green at F4 to earthy yellow at F5. Bright notes can pick up a second, contrasting color. |
+| `hue` | Sweeps through nearly a full color wheel between C3 and F5. As pitch rises, violet gives way to blue, green, yellow, and red. The voice also controls how vivid each color looks. |
+| `mineral` | Blends 17 earthy colors. The middle register moves from deep blue at A3 through teal and moss green to ochre at G4 and burnt orange at A4. Higher notes turn toward plum. |
+
+#### Layers
+
+**What happens when two marks overlap?** Imagine a red stroke crossing an earlier blue one. A thin red stroke lets blue show through. A thick one can cover it. This setting controls how much color builds up and which details remain visible.
+
+| `layers` | What changes at an overlap |
+| --- | --- |
+| `timbre` | Follows the sound of the voice within a note. A clear tone can lay down thick red, then reveal more blue as the voice turns breathy. |
+| `articulation` | Emphasizes how notes start and end. A sudden rise in volume adds color, while a fading note leaves a thinner tail. |
+| `glaze` | A glaze is a thin, see-through layer of color. Blue shows through the red, and repeated passes gradually deepen the color. |
+| `impasto` | Impasto means thick paint. A strong stroke deposits extra color where paint has already built up, making the crossing stand out. |
+| `reserve` | Protects strong marks already on the page. A light red stroke leaves much of the blue visible, but a strong accent can still cover it. |
+| `balanced` | As the page fills up, each new stroke covers less of the earlier ones. Colors from several passes remain visible together. |
+| `recent` | Gives later strokes more influence than `balanced` in a dense painting. The last red pass is easier to pick out. |
+
+#### Whisper
+
+**What happens when the voice loses its pitch?** A breathy sung note can still have a detectable pitch and a color. A whisper may have no stable pitch at all. Try singing a vowel and gradually turning it into a whisper.
+
+| `whisper` | What happens as the pitch disappears |
+| --- | --- |
+| `cool` | Paints a detected whisper in white with a faint blue-gray edge. The cool edge helps the white stand out against the warm paper. |
+| `pure` | Paints the same whisper in white with no blue-gray edge. Look for a subtler mark on bare paper and a clearer one over dark colors. |
+| `pitch` | Keeps the extra detection for soft, breathy singing. Only sounds with detectable pitch leave marks, so the unpitched end of the whisper disappears. |
+| `false` | Turns off the extra breath and whisper detection. Ordinary pitched singing still paints, but very soft sung notes may also drop out. Use the YAML boolean `false` without quotes. |
+
+**Command-line equivalents.** Use `--layout`, `--palette`, `--layers`, and `--whisper-mode` with the values above. For example, `--whisper-mode pure` selects white whispers. The shortcut `--whisper` and YAML `whisper: true` both select `cool`. Omit both whisper flags to disable whisper detection. If you omit `layers`, the CLI chooses `timbre` with whisper detection enabled and `glaze` with it disabled.
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
 
 <a name="optional-vocal-source-separation"></a>
 
@@ -349,6 +430,8 @@ Timing starts at CLI entry after the main Python imports and ends after saving t
 
 </details>
 
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
 ### Run tests
 
 <details>
@@ -399,6 +482,8 @@ The workflow publishes the generated `dist/` directory.
 
 </details>
 
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
 ---
 
 <a name="technical-references"></a>
@@ -415,6 +500,8 @@ The workflow publishes the generated `dist/` directory.
 - [ffmpeg.wasm](https://ffmpegwasm.netlify.app/)
 - [Spleeter](https://github.com/deezer/spleeter)
 - [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
 
 ---
 

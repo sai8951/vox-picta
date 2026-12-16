@@ -4,7 +4,7 @@ import pytest
 from synthesis import separated, vibrato, voice
 from vox_picta.browser_features import extract_browser_features
 from vox_picta.mapping import colors, make_gestures
-from vox_picta.style import DEFAULT
+from vox_picta.style import Style
 
 
 def single(*args, **kwargs):
@@ -21,9 +21,10 @@ def test_absolute_level_duration_and_register():
     assert low.length > loud.length > single(.16).length
 
 
-def test_iwa_keeps_distinct_semitones_in_the_singing_register():
+@pytest.mark.parametrize("palette", ["iwa", "hue", "mineral"])
+def test_distinct_semitones_in_the_singing_register(palette):
     pitch = np.arange(-9, 21)  # C3 through F5
-    rgb = colors(pitch, np.full(len(pitch), .85), np.full(len(pitch), 900.), DEFAULT)
+    rgb = colors(pitch, np.full(len(pitch), .85), np.full(len(pitch), 900.), Style(palette=palette))
     # Guard against long, nearly flat stretches at a fixed timbre.
     assert np.linalg.norm(np.diff(rgb, axis=0), axis=1).min() > 12
 

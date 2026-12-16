@@ -1,3 +1,5 @@
+<a name="top"></a>
+
 # 🎨 Vox Picta
 
 **Turn your voice into art.**
@@ -27,13 +29,13 @@ The ultimate goal is to transform a fleeting human voice into a physical Japanes
 
 ## 🧭 Explore Vox Picta
 
-| 🎨 Discover & play | 🚀 Imagine the future | 💻 Behind the canvas | 👩‍🎨 Meet the creator |
+| 🎨 Discover & play | 🚀 Imagine the future | 💻 Behind the canvas ↗ | 👩‍🎨 Meet the creator |
 | --- | --- | --- | --- |
 | [Try Vox Picta](#try-vox-picta) | [Development Roadmap](#development-roadmap) | [Technical Overview](TECHNICAL.md#technical-overview) | [About the Creator](#about-the-creator) |
 | [Play with Your Voice](#play-with-your-voice) | [Research Directions](#research-directions) | [Run Locally](TECHNICAL.md#run-locally) | [Project History](#project-history) |
-| [Happy Birthday!](#happy-birthday-vox-picta) | | [Vocal Source Separation](TECHNICAL.md#optional-vocal-source-separation) | [Technical References](TECHNICAL.md#technical-references) |
-| [Artistic Concept](#artistic-concept) | | | [Copyright](#copyright) |
-| [From Sound to Brushstrokes](#from-sound-to-brushstrokes) | | | |
+| [Happy Birthday!](#happy-birthday-vox-picta) | | [Painting Style Settings](TECHNICAL.md#painting-style-settings) | [Copyright](#copyright) |
+| [Artistic Concept](#artistic-concept) | | [Vocal Source Separation](TECHNICAL.md#optional-vocal-source-separation) | |
+| [From Sound to Brushstrokes](#from-sound-to-brushstrokes) | | [Technical References](TECHNICAL.md#technical-references) | |
 | [Why Nihonga?](#why-nihonga) | | | |
 
 ---
@@ -70,6 +72,8 @@ Audio processing and image generation take place locally on your device.
 - Microphone recordings are processed temporarily in memory.
 - Only the generated artwork is downloaded.
 
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
 ---
 
 <a name="play-with-your-voice"></a>
@@ -91,6 +95,8 @@ Give your favorite painting a title, save it, and share it if you like.
 
 **Make a sound. Make a mark. Make it yours.**
 
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
 ---
 
 <a name="happy-birthday-vox-picta"></a>
@@ -104,6 +110,8 @@ A birthday song for a project that turns singing into art.
 Try singing the same song in your own voice, or sing it twice with different dynamics, phrasing, and expression.
 
 What will your voice look like?
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
 
 ---
 
@@ -130,6 +138,8 @@ The singer should be able to discover something of their own performance in the 
 A voice exists only for a moment.
 
 A painting can remain long after the voice has disappeared.
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
 
 ---
 
@@ -160,6 +170,8 @@ The `iwa` palette gives each pitch a fixed pair of pigments across songs. Betwee
 
 These relationships are artistic choices. There is no single correct color for a note.
 
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
 ---
 
 <a name="why-nihonga"></a>
@@ -186,6 +198,8 @@ The final artwork may bring together several very different timescales:
 - The gradual deposition and drying of mineral pigments.
 
 A single performance, translated across sound, computation, motion, and matter.
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
 
 ---
 
@@ -258,6 +272,8 @@ Integrate the complete system.
 
 A future closed-loop system may observe pigment deposition, color, bleeding, and drying through camera feedback and adapt subsequent brushstrokes accordingly.
 
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
 ---
 
 <a name="research-directions"></a>
@@ -273,6 +289,8 @@ Vox Picta also serves as an experimental platform for exploring questions at the
 - How can a robotic painter adapt to the changing physical properties of traditional painting materials?
 
 These are open questions rather than claims about the capabilities of the current prototype.
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
 
 ---
 
@@ -290,6 +308,8 @@ The browser and the [example YAML](config/cli_config_example.yaml) both use `tim
 - Both methods support the same [audio and video file formats](TECHNICAL.md#supported-input-file-extensions), live singing through your microphone, and [optional vocal separation](TECHNICAL.md#optional-vocal-source-separation).
 - When recording in the terminal, start singing when you see **🔴 REC**. Press **Enter** to stop. After **⏹️ REC STOP**, the CLI renders your painting and prints the saved PNG path.
 - Keep `voxpicta` active for every run. The CLI calls [`vox-spleeter`](TECHNICAL.md#set-up-the-separation-worker) automatically when needed so Spleeter’s older Python and NumPy dependencies stay isolated.
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
 
 ---
 
@@ -312,8 +332,12 @@ The browser and the [example YAML](config/cli_config_example.yaml) both use `tim
 | 2026-12-16 | Illustrated the three painting modes with [the same performance of *Happy Birthday*](TECHNICAL.md#happy-birthday-three-ways) in the new technical guide |
 | 2026-12-16 | Added automatic detection of the local Spleeter environment and model, with setup guidance before recording if either is missing |
 | 2026-12-16 | Added microphone start and stop messages to the CLI and separate error messages for rendering, PNG saving, and JSON trace saving |
+| 2026-12-16 | Expanded `hue` and `mineral` from 7 to 17 reference colors each, concentrating color changes between C3 and F5 while preserving absolute pitch mapping |
+| 2026-12-16 | Added a [guide to all 19 painting style options](TECHNICAL.md#painting-style-settings) and navigation links in both guides |
 
 The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
 
 ---
 
@@ -336,6 +360,8 @@ Vox Picta brings together disciplines that have been part of my life for many ye
 
 It is a personal exploration of what becomes possible when these disciplines are allowed to meet.
 
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
 ---
 
 <a name="copyright"></a>
@@ -345,6 +371,8 @@ It is a personal exploration of what becomes possible when these disciplines are
 The demonstration vocal recording is performed by the creator of Vox Picta.
 
 The rights to the creator's vocal recordings and original artworks are separate from any software license applied to the source code.
+
+<p align="right"><a href="#top">↑ Back to Top</a></p>
 
 ---
 
