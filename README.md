@@ -149,7 +149,7 @@ Imagine a low note that rises quickly, holds steady, then trembles just before i
 | Vibrato | A ripple across the path of the brush, following the depth and pace of the voice |
 | Staccato | Short strokes that approach individual dots, spaced by the pauses between notes |
 | A rough, explosive shout | A burst of pigment, or droplets along the part of a stroke where the voice turns rough |
-| A clear tone turning breathy | Dense, opaque pigment (*impasto*) thinning into a wash that reveals the layers beneath |
+| A clear tone turning breathy | Dense, opaque pigment thins into a wash that reveals the layers beneath |
 | A whisper without pitch | White pigment edged with a pale blue-gray bleed on warm paper |
 
 A dot, a sweep, and a splash are all ways of making **one mark for one vocal event**. The droplets belong to the gesture that threw them. A pause can leave room for the paper to show through.
@@ -283,6 +283,8 @@ These are open questions rather than claims about the capabilities of the curren
 Wanna go beyond the browser? Explore the engine, run Vox Picta locally, and unlock optional vocal separation.
 
 **[Explore the technical documentation →](TECHNICAL.md)**
+
+The browser and the [example YAML](config/cli_config_example.yaml) both use `timbre` layering. As your voice changes, the brush moves between thick pigment and translucent washes.
 
 - Run the CLI [from a YAML file](TECHNICAL.md#run-from-a-yaml-file) to reuse your settings or [with command-line arguments](TECHNICAL.md#run-with-command-line-arguments) for a single run.
 - Both methods support the same [audio and video file formats](TECHNICAL.md#supported-input-file-extensions), live singing through your microphone, and [optional vocal separation](TECHNICAL.md#optional-vocal-source-separation).
