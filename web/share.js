@@ -1,4 +1,6 @@
-export const SITE_URL = "https://sai8951.github.io/vox-picta/";
+const SITE_URL = "https://sai8951.github.io/vox-picta/";
+const HASHTAG = "#VoxPicta";
+const POST = SITE_URL + "\n" + HASHTAG;
 
 function wrapTitle(ctx, title, width) {
   const lines = [];
@@ -25,7 +27,15 @@ function wrapTitle(ctx, title, width) {
   return lines;
 }
 
-export function shareFile(image, title) {
+function captionFilename(title) {
+  const suffix = "_with-caption.png";
+  // Keep the entire suffix within 255 bytes, even for multibyte titles.
+  const bytes = new TextEncoder().encode(title);
+  const stem = new TextDecoder().decode(bytes.subarray(0, 255 - suffix.length), { stream: true });
+  return stem + suffix;
+}
+
+async function shareFile(image, { title, filename }) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   const width = image.naturalWidth;
@@ -66,12 +76,174 @@ export function shareFile(image, title) {
   ctx.font = detail;
   ctx.fillText(credit, left + overhang + label.offset, canvas.height - 34);
 
-  // Prepare one file for all menu actions before the next user gesture.
-  const encoded = canvas.toDataURL("image/png").split(",")[1];
-  if (!encoded) throw new Error("PNG encoding failed");
-  const binary = atob(encoded);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  const name = new TextEncoder().encode(title).length <= 245 ? title + "-share.png" : "Vox-Picta-share.png";
-  return new File([bytes], name, { type: "image/png" });
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("PNG encoding failed");
+  return new File([blob], filename, { type: "image/png" });
+}
+
+// Native “Save image as…” may derive a UUID from the blob URL. A direct
+// activation can suggest a filename without intercepting the context menu.
+function namedSave(image) {
+  image.addEventListener("click", () => {
+    if (!image.dataset.namedSave || image.onclick) return; // Preserve the local stroke inspector.
+    const link = document.createElement("a");
+    link.href = image.src;
+    link.download = image.dataset.namedSave;
+    link.click();
+  });
+  image.addEventListener("keydown", event => {
+    if (event.key === "Enter" && image.dataset.namedSave) image.click();
+  });
+}
+
+export function setupSharing(art) {
+  const { text, LANGUAGE_CHANGE } = window.voxPictaLanguage;
+  const dialog = document.querySelector("#share-dialog");
+  const preview = dialog.querySelector("#share-preview");
+  const status = dialog.querySelector("#preview-status");
+  const copyStatus = dialog.querySelector("#copy-status");
+  const manual = dialog.querySelector("#copy-manual");
+  const shareImage = dialog.querySelector("#share-image");
+  const shareStatus = dialog.querySelector("#share-status");
+  const xLink = dialog.querySelector("#share-x");
+
+  function updateDraft(title) {
+    const [open, close] = text("titleQuotes");
+    const quoted = title.startsWith(open) && title.endsWith(close) ? title : open + title + close;
+    manual.value = quoted + "\n" + POST;
+    xLink.href = "https://x.com/intent/tweet?text=" + encodeURIComponent(manual.value);
+  }
+
+  document.querySelector("#share").addEventListener("click", () => {
+    manual.hidden = true;
+    copyStatus.textContent = "";
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+  dialog.querySelector("#close-share").addEventListener("click", () => dialog.close());
+  // The backdrop and the dialog padding both target the dialog itself.
+  function onBackdrop(event) {
+    if (event.target !== dialog) return false;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    return event.clientX < left || event.clientX >= right ||
+           event.clientY < top || event.clientY >= bottom;
+  }
+  let startedOutside = false;
+  dialog.addEventListener("pointerdown", event => {
+    startedOutside = onBackdrop(event);
+  });
+  dialog.addEventListener("click", event => {
+    if (startedOutside && onBackdrop(event)) dialog.close();
+    startedOutside = false;
+  });
+
+  // Site links stay independent of the artwork and its editable title.
+  const url = encodeURIComponent(SITE_URL);
+  document.querySelector("#site-x").href = "https://x.com/intent/tweet?text=" + encodeURIComponent(POST);
+  document.querySelector("#site-facebook").href = "https://www.facebook.com/sharer/sharer.php?u=" + url;
+  document.querySelector("#site-line").href = "https://social-plugins.line.me/lineit/share?url=" + url;
+  const siteURL = document.querySelector("#site-url");
+  siteURL.value = SITE_URL;
+  bindCopy("#copy-site", siteURL, document.querySelector("#site-status"));
+  bindCopy("#copy-link", manual, copyStatus);
+
+  function bindCopy(selector, field, feedback) {
+    let clearFeedback;
+    document.querySelector(selector).addEventListener("click", async () => {
+      clearTimeout(clearFeedback);
+      try {
+        await navigator.clipboard.writeText(field.value);
+        field.hidden = true;
+        feedback.textContent = text("copied");
+        clearFeedback = setTimeout(() => { feedback.textContent = ""; }, 2000);
+      } catch {
+        field.hidden = false;
+        field.focus();
+        field.select();
+        feedback.textContent = text("manualCopy");
+      }
+    });
+  }
+
+  let current;
+  let timer;
+  namedSave(art);
+  namedSave(preview);
+  function describeSave() {
+    for (const image of [art, preview]) {
+      image.dataset.namedSave = image === art ? current.title + ".png" : current.filename;
+      image.tabIndex = 0;
+      image.title = text("namedSave") + " " + image.dataset.namedSave;
+      image.setAttribute("aria-description", image.title);
+    }
+  }
+
+  function explain(error) {
+    return [error.name, error.message].filter(Boolean).join(": ") || String(error);
+  }
+
+  function enableSharing(file, request) {
+    const payload = { files: [file] };
+    try {
+      request.unsupported = !navigator.share || !navigator.canShare?.(payload);
+    } catch (error) {
+      shareStatus.textContent = explain(error);
+      return;
+    }
+    if (request.unsupported) {
+      shareStatus.textContent = text("unsupported");
+      return;
+    }
+    shareImage.disabled = false;
+    shareImage.onclick = async () => {
+      shareStatus.textContent = "";
+      try {
+        await navigator.share(payload);
+      } catch (error) {
+        if (error.name !== "AbortError" && request === current) shareStatus.textContent = explain(error);
+      }
+    };
+  }
+
+  document.addEventListener(LANGUAGE_CHANGE, () => {
+    if (!current) return;
+    updateDraft(current.title);
+    describeSave();
+    if (current.unsupported) shareStatus.textContent = text("unsupported");
+  });
+
+  async function prepare(request) {
+    try {
+      await art.decode();
+      if (request !== current) return;
+      const file = await shareFile(art, request);
+      if (request !== current) return;
+      preview.src = URL.createObjectURL(file);
+      await preview.decode();
+      if (request !== current) return;
+      preview.hidden = false;
+      status.textContent = "";
+      enableSharing(file, request);
+    } catch (error) {
+      if (request === current) status.textContent = text("shareError") + " " + explain(error);
+    }
+  }
+
+  // Retain one derived PNG while the title and original are unchanged. Closing
+  // the dialog must not revoke a URL still used by the browser's save menu.
+  return function updateShare(title) {
+    if (current?.source === art.src && current.title === title) return;
+    current = { title, source: art.src, filename: captionFilename(title) };
+    updateDraft(current.title);
+    describeSave();
+    clearTimeout(timer);
+    if (preview.hasAttribute("src")) URL.revokeObjectURL(preview.src);
+    preview.removeAttribute("src");
+    preview.hidden = true;
+    shareImage.disabled = true;
+    shareImage.onclick = null;
+    shareStatus.textContent = "";
+    status.textContent = text("preparing");
+    timer = setTimeout(prepare, 120, current);
+  };
 }

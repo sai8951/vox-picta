@@ -7,30 +7,27 @@ const site = "https://sai8951.github.io/vox-picta/";
 module.exports = async function checkSharing(page, folder) {
   const title = page.locator("#art-title");
   const share = page.locator("#share");
-  const options = page.locator("#share-options");
-  const copy = page.locator("#copy-url");
-  const save = page.locator("#save-share");
-  const original = await page.locator("#save").getAttribute("href");
-  assert(await share.isVisible());
-  assert.equal((await share.textContent()).trim(),"シェア");
+  const dialog = page.locator("#share-dialog");
+  const preview = page.locator("#share-preview");
+  const original = await page.locator("#art").getAttribute("src");
+  const post = site + "\n#VoxPicta";
+  const draft = "『春の声』\n" + post;
+  const native = dialog.locator("#share-image");
+  assert.equal(await page.locator("[download]").count(),0);
+  assert.equal(await page.locator("#art").evaluate(img=>img.naturalWidth),1600);
+  await page.waitForFunction(()=>document.querySelector("#share-preview").naturalWidth===1600);
   await page.evaluate(() => {
     window.shares = [];
-    window.events = [];
-    window.open = () => {
-      window.events.push("open");
-      return window.blocked ? null : {location:{replace(url){window.postUrl=url;}}};
+    window.probes = [];
+    navigator.canShare = data => {
+      window.probes.push(data);
+      return true;
     };
-    navigator.canShare = ({files}) => files.length === 1 && files[0].type === "image/png";
     navigator.share = async data => {
-      window.shares.push({...data, active: navigator.userActivation.isActive});
+      window.shares.push({data, active:navigator.userActivation.isActive, checked:window.probes.includes(data)});
       if (window.failure) throw new DOMException("test", window.failure);
     };
     Object.defineProperty(navigator, "clipboard", {configurable:true, value:{
-      write: async ([item]) => {
-        if (window.denied) throw new DOMException("denied","NotAllowedError");
-        window.image = await item.getType("image/png");
-        window.events.push("copied");
-      },
       writeText: async text => { window.copied = text; },
     }});
     // Record the actual caption text and layout in addition to checking the PNG.
@@ -46,7 +43,10 @@ module.exports = async function checkSharing(page, folder) {
 
   async function checkFile(expected, name) {
     const result = await page.evaluate(async () => {
-      const {files:[file],title,url,active} = window.shares.at(-1);
+      const {data:{files:[file]},active} = window.shares.at(-1);
+      const preview = document.querySelector("#share-preview");
+      const shown = new Uint8Array(await (await fetch(preview.src)).arrayBuffer());
+      const bytes = new Uint8Array(await file.arrayBuffer());
       const image = document.querySelector("#art");
       const bitmap = await createImageBitmap(file);
       const canvas = document.createElement("canvas");
@@ -59,7 +59,7 @@ module.exports = async function checkSharing(page, folder) {
       const band = ctx.getImageData(0,900,bitmap.width,bitmap.height-900).data;
       ctx.drawImage(image,0,0);
       const raw = pixels();
-      return {active,title,url,width:bitmap.width,height:bitmap.height,
+      return {active, exact:shown.length===bytes.length && shown.every((v,i)=>v===bytes[i]),width:bitmap.width,height:bitmap.height,
         same:raw.every((v,i)=>v===top[i]), white:band.slice(0,1600*4).every(v=>v===255),
         ink:band.some(v=>v!==255), labels:window.labels.splice(0),
         data:await new Promise(resolve=>{
@@ -68,8 +68,7 @@ module.exports = async function checkSharing(page, folder) {
           reader.readAsDataURL(file);
         })};
     });
-    assert.equal(result.title,expected);
-    assert.equal(result.url,site);
+    assert(result.exact);
     assert(result.active && result.same && result.white && result.ink);
     assert.equal(result.width,1600);
     const credit=result.labels.pop();
@@ -83,134 +82,163 @@ module.exports = async function checkSharing(page, folder) {
     return result.height;
   }
 
-  await title.fill("春の声");
+  async function downloadImage(selector, name) {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click(selector)]);
+    assert.equal(download.suggestedFilename(),name);
+    return fs.readFileSync(await download.path());
+  }
+
+  const cdp = await page.context().newCDPSession(page);
+  async function checkHints(desktop, mobile) {
+    for (const enabled of [false,true]) {
+      await cdp.send("Emulation.setTouchEmulationEnabled",{enabled});
+      for (const hint of await page.locator(".save-hint").all()) {
+        assert.equal(await hint.innerText(),enabled ? mobile : desktop);
+      }
+    }
+    await cdp.send("Emulation.setTouchEmulationEnabled",{enabled:false});
+  }
+  await title.fill("春の声.png");
+  for (const [id, key, value] of [["x","text",post],["facebook","u",site],["line","url",site]]) {
+    const link = page.locator("#site-"+id);
+    assert(await link.isVisible());
+    assert.deepEqual([...new URL(await link.getAttribute("href")).searchParams],[[key,value]]);
+  }
+  await page.click("#copy-site");
+  assert.equal(await page.evaluate(()=>window.copied),site);
+  assert.match(await page.locator("#site-status").textContent(),/コピーしました/);
+  await page.waitForFunction(()=>document.querySelector("#site-status").textContent==="",null,{timeout:3500});
+  const headingStyle = () => page.locator("#share-heading").evaluate(el=>{
+    const style = getComputedStyle(el);
+    return [style.fontWeight, style.fontStyle];
+  });
+  assert.deepEqual(await headingStyle(),["700","normal"]);
+  const raw = await downloadImage("#art","春の声.png");
+  assert(raw.equals(fs.readFileSync(path.join(folder,"published.png"))));
   await share.click();
-  await page.click("#share-other");
-  assert.match(await page.locator("#share-help").textContent(), /クリップボード/);
+  await preview.waitFor();
+  assert.equal(await native.getAttribute("aria-label"),"画像を共有");
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"share-heading");
+  await dialog.screenshot({path:path.join(folder,"save-share-mobile.png")});
+  await page.keyboard.press("Tab");
+  assert(await page.locator("#close-share").evaluate(el=>
+    el.matches(":focus-visible") && getComputedStyle(el).outlineStyle==="solid"));
+  await native.click();
+  const payloads = await page.evaluate(()=>window.shares.map(({data,active,checked})=>{
+    const {files,...fields} = data;
+    if (!active || !checked || files.length!==1 || !(files[0] instanceof File)
+        || files[0].type!=="image/png" || files[0]!==window.shares[0].data.files[0]) throw Error("invalid share");
+    return fields;
+  }));
+  assert.deepEqual(payloads,[{}]);
+  assert.equal(await page.evaluate(()=>window.shares.at(-1).data.files[0].name),"春の声_with-caption.png");
+  await checkHints("画像をクリックして作品名で原寸保存。","画像を長押しして原寸保存。");
   const height = await checkFile("春の声","share");
+  const saved = await downloadImage("#share-preview","春の声_with-caption.png");
+  assert(saved.equals(fs.readFileSync(path.join(folder,"share.png"))));
+  const first = await preview.getAttribute("src");
+  for (const selector of ["#art","#share-preview"]) {
+    assert(await page.locator(selector).evaluate(img =>
+      img.tagName==="IMG" && img.dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true}))));
+  }
+  const intent = new URL(await dialog.locator("#share-x").getAttribute("href"));
+  assert.equal(intent.origin+intent.pathname,"https://x.com/intent/tweet");
+  assert.deepEqual([...intent.searchParams],[["text",draft]]);
+  assert.equal(await dialog.locator("#share-x").getAttribute("target"),"_blank");
+  await page.click("#copy-link");
+  assert.equal(await page.evaluate(()=>window.copied),draft);
+  assert.match(await page.locator("#copy-status").textContent(),/コピーしました/);
+  await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error("blocked");};});
+  await page.click("#copy-link");
+  assert.equal(await page.locator("#copy-manual").inputValue(),draft);
+  await page.evaluate(()=>window.failure="AbortError");
+  await native.click();
+  assert.equal(await page.locator("#share-status").textContent(),"");
+  await page.evaluate(()=>window.failure="NotAllowedError");
+  await native.click();
+  assert.match(await page.locator("#share-status").textContent(),/NotAllowedError.*test/);
+  await page.keyboard.press("Escape");
+  assert(await dialog.isHidden());
+  await share.click();
+  assert.equal(await preview.getAttribute("src"),first);
+  const box = await dialog.boundingBox();
+  const inside = [box.x + 6, box.y + 30];
+  await page.mouse.click(...inside);
+  assert(await dialog.isVisible());
+  await page.mouse.move(...inside);
+  await page.mouse.down();
+  await page.mouse.move(2,2);
+  await page.mouse.up();
+  assert(await dialog.isVisible());
+  await page.mouse.click(2,2);
+  assert(await dialog.isHidden());
+  await cdp.send("Emulation.setTouchEmulationEnabled",{enabled:true});
+  await share.scrollIntoViewIfNeeded();
+  const open = await share.boundingBox();
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:open.x+20,y:open.y+20}]});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  await dialog.waitFor({state:"visible",timeout:3000});
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"share-heading");
+  assert.equal(await page.locator("#close-share").evaluate(el=>getComputedStyle(el).outlineStyle),"none");
+  assert.equal(await preview.getAttribute("src"),first);
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:2,y:2}]});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  await dialog.waitFor({state:"hidden",timeout:3000});
+  assert(await dialog.isHidden());
+  await cdp.send("Emulation.setTouchEmulationEnabled",{enabled:false});
+  await share.click();
+  await page.click("#close-share");
+  await page.evaluate(()=>{window.failure=null; });
   const long = "夕暮れのアリアと星空".repeat(6);
+  await title.fill("途中");
   await title.fill(long);
   await share.click();
-  await page.click("#share-other");
-  assert(await checkFile(long,"share-long") > height);
-  assert.equal(await page.locator("#save").getAttribute("href"), original);
-  await page.evaluate(() => window.failure="AbortError");
-  await page.click("#share-other");
-  assert(await options.isVisible());
-  assert.equal(await page.locator("#share-status").textContent(),"");
-  await page.evaluate(() => window.failure="NotAllowedError");
-  await page.click("#share-other");
-  assert.match(await page.locator("#share-status").textContent(), /直接共有/);
-  await page.keyboard.press("Escape");
-  assert(await options.isHidden());
-  assert.equal(await share.getAttribute("aria-expanded"),"false");
-  await title.fill("夏の声");
-  assert(await options.isHidden());
-  await page.evaluate(() => { navigator.canShare=()=>false; });
-  await share.click();
-  assert(await page.locator("#share-other").isHidden());
-  const artwork = options.getByRole("group", { name: "作品をシェア" });
-  const links = options.getByRole("group", { name: "Vox Pictaを紹介" });
-  assert(await artwork.locator("#share-x").isVisible());
-  assert(await links.locator("#copy-url").isVisible());
-  const xDraft = site + "\n#vox_picta";
-  for (const [name, endpoint, key, value = site] of [
-    ["X", "https://x.com/intent/tweet", "text", xDraft],
-    ["Facebook", "https://www.facebook.com/sharer/sharer.php", "u"],
-    ["LINE", "https://social-plugins.line.me/lineit/share", "url"],
-  ]) {
-    const link = links.getByRole("link", { name, exact:true });
-    assert(await link.isVisible());
-    assert.equal(await link.getAttribute("href"), endpoint+"?"+key+"="+encodeURIComponent(value));
-    assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
-  }
-  await page.click("#share-x");
-  await page.waitForFunction(()=>window.postUrl);
-  assert.deepEqual(await page.evaluate(()=>window.events),["copied","open"]);
-  const intent = new URL(await page.evaluate(()=>window.postUrl));
-  assert.equal(intent.origin+intent.pathname,"https://x.com/intent/tweet");
-  assert.deepEqual([...intent.searchParams], [["text", xDraft]]);
-  assert(!intent.href.includes(encodeURIComponent("夏の声")));
-  const [download] = await Promise.all([page.waitForEvent("download"),save.click()]);
-  assert.equal(download.suggestedFilename(),"夏の声-share.png");
-  const png = fs.readFileSync(await download.path());
-  assert.equal(png.readUInt32BE(16),1600);
-  assert.equal(png.readUInt32BE(20),height);
-  assert(await page.evaluate(async () => {
-    const image = await window.image.arrayBuffer();
-    const saved = await (await fetch(document.querySelector("#save-share").href)).arrayBuffer();
-    const bytes = new Uint8Array(saved);
-    return image.byteLength===saved.byteLength && new Uint8Array(image).every((v,i)=>v===bytes[i]);
-  }));
-  await page.evaluate(()=>window.blocked=true);
-  await page.click("#share-x");
-  await page.waitForSelector("#open-x");
-  await page.evaluate(()=>window.denied=true);
-  await page.click("#share-x");
-  assert.match(await page.locator("#share-status").textContent(), /コピーできません/);
-  assert.deepEqual(await page.evaluate(()=>window.events),["copied","open","copied","open"]);
-  await page.evaluate(()=>window.denied=false);
-  await page.click("#copy-image");
-  await page.waitForFunction(()=>window.events.length===5);
-  const [insta] = await Promise.all([page.waitForEvent("download"),page.click("#share-instagram")]);
-  assert(fs.readFileSync(await insta.path()).equals(png));
-  assert(await page.locator("#open-instagram").isVisible());
-  await copy.click();
-  assert.equal(await page.evaluate(()=>window.copied),site);
-  await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error("blocked");};});
-  await copy.click();
-  assert.equal(await page.locator("#site-url").inputValue(),site);
+  await native.click();
+  assert.equal(await page.evaluate(()=>window.shares.at(-1).data.files[0].name),long+"_with-caption.png");
+  assert(await checkFile(long,"share-long")>height);
+  assert.notEqual(await preview.getAttribute("src"), first);
+  assert.equal(await page.locator("#art").getAttribute("src"),original);
   for (const width of [320,390,1280]) {
     await page.setViewportSize({width,height:844});
-    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    const a=await share.boundingBox(), b=await page.locator("#save").boundingBox();
-    assert.equal(a.y,b.y);
-    assert(b.x>=a.x+a.width);
+    assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    const tops = await dialog.locator(".share-actions .button").evaluateAll(items=>items.map(item=>item.offsetTop));
+    assert.equal(tops.length,3);
+    assert(tops.every(top=>top===tops[0]));
   }
-  await page.setViewportSize({width:390,height:844});
+  await page.click("#close-share");
+  const oversized = "歌".repeat(83);
+  await title.fill(oversized);
+  await share.click();
+  await native.click();
+  const filename = "歌".repeat(79)+"_with-caption.png";
+  assert.equal(await preview.getAttribute("data-named-save"),filename);
+  assert.equal(await page.evaluate(()=>window.shares.at(-1).data.files[0].name),filename);
+  assert.equal(await page.locator("#copy-manual").inputValue(),"『"+oversized+"』\n"+post);
+  await page.click("#close-share");
   await page.click("[data-language=en]");
-  await page.evaluate(() => { navigator.share = undefined; navigator.canShare = undefined; });
-  await title.fill("Sunrise");
+  assert.deepEqual(await headingStyle(),["700","italic"]);
+  await page.click("#copy-site");
+  assert.equal(await page.locator("#site-url").inputValue(),site);
+  assert(await page.locator("#site-url").isVisible());
+  assert.equal(await page.locator("#site-heading").textContent(),"Share Vox Picta");
+  assert.equal(await page.locator("#copy-manual").inputValue(),"“"+oversized+"”\n"+post);
+  await page.evaluate(()=>{navigator.share=undefined; navigator.canShare=undefined;});
+  await title.fill("Evening & light");
   await share.click();
-  assert(await options.isVisible());
-  assert.equal(await save.getAttribute("download"),"Sunrise-share.png");
-  assert.equal(await copy.textContent(),"Copy site URL");
-  assert(await options.getByRole("group",{name:"Share Vox Picta"}).isVisible());
-  await page.setViewportSize({width:1280,height:900});
-  await options.screenshot({path:path.join(folder,"social-desktop.png")});
+  await preview.waitFor();
+  await checkHints("Click the image to save it at full resolution with the artwork title as the filename.","Long-press the image to save it at full resolution.");
+  await cdp.detach();
+  assert(await native.isDisabled());
+  assert.equal(await native.getAttribute("aria-label"),"Share image");
+  assert.match(await dialog.locator("#share-status").textContent(),/Sharing unavailable/);
+  assert.equal(await dialog.locator("#copy-link").textContent(),"Copy post text");
+  const english = "“Evening & light”\n"+post;
+  assert.equal(await page.locator("#copy-manual").inputValue(),english);
+  assert.deepEqual([...new URL(await dialog.locator("#share-x").getAttribute("href")).searchParams],[["text",english]]);
+  await dialog.screenshot({path:path.join(folder,"save-share-desktop.png")});
+  await page.click("#close-share");
   await page.setViewportSize({width:390,height:844});
-  assert.equal(await page.evaluate(()=>window.shares.length),4);
   await page.click("[data-language=ja]");
-  // Repeat at the same width with touch as the primary input.
-  const session = await page.context().newCDPSession(page);
-  await session.send("Emulation.setTouchEmulationEnabled", {enabled:true, maxTouchPoints:5});
-  await page.waitForFunction(()=>matchMedia("(pointer: coarse)").matches);
-  await title.fill("春の声");
-  await share.click();
-  const help = page.locator("#share-help");
-  assert.equal(await help.textContent(),"X・Instagramでは保存した画像を選んで投稿してください。");
-  await share.click();
-  await page.evaluate(()=>{
-    navigator.share = async () => {};
-    navigator.canShare = () => true;
-    window.events = [];
-    window.blocked = false;
-    window.postUrl = null;
-    document.querySelector("#save-share").addEventListener("click",()=>window.events.push("download"));
-  });
-  await share.click();
-  assert.equal(await help.textContent(),"「アプリで共有」から直接シェアできます。X・Instagramでは保存した画像を選んで投稿してください。");
-  await page.locator(".gallery").screenshot({path:path.join(folder,"social-mobile.png")});
-  const [mobile] = await Promise.all([page.waitForEvent("download"),page.click("#share-x")]);
-  assert.equal(mobile.suggestedFilename(),"春の声-share.png");
-  assert(fs.readFileSync(await mobile.path()).equals(fs.readFileSync(path.join(folder,"share.png"))));
-  assert.deepEqual(await page.evaluate(()=>window.events),["download","open"]);
-  assert.equal(await page.evaluate(()=>window.postUrl),intent.href);
-  await page.click("[data-language=en]");
-  assert.match(await help.textContent(),/select the saved image/);
-  await page.click("[data-language=ja]");
-  await session.send("Emulation.setTouchEmulationEnabled", {enabled:false});
-  await session.detach();
   await title.fill("Happy_Birthday_Vox-Picta");
   await title.blur();
 };

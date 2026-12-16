@@ -52,19 +52,27 @@ No installation required. Open the browser app on your computer or smartphone.
 - 🎵 Choose an existing audio recording.
 - 🎬 Import a singing video.
 - 🎨 Watch your voice become a painting.
-- 🖼️ Edit the title under your painting. **Save PNG** keeps the original 1600 × 900 artwork.
-- 📤 **Share** adds a white strip below the painting with its current title and the Vox Picta URL. Check the title before sharing, especially if it came from a filename.
+- 🖼️ Edit the title below your painting.
 
-Open **Share** and choose **Share your artwork** to send the titled PNG.
+### Save or share your artwork
 
-| Action | What happens |
-| --- | --- |
-| **Share via app** | On supported devices, choose an app from the system share menu to send the titled PNG and site link. This is a good first choice on phones. |
-| **Share on X** | On a computer, the app copies the titled PNG. Paste it into the X draft with ⌘V or Ctrl+V. On a phone, the app starts a PNG download before opening X. Select the saved image to attach it. The draft starts with the site URL and `#vox_picta` on the next line. |
-| **Instagram** | Downloads the titled PNG and offers a link to Instagram. Select the saved image when creating your post. |
-| **Copy image** or **Save image** | Copies or downloads the titled PNG so you can attach it yourself. |
+**Original artwork.** Long-press the main preview on a phone or click it on a computer. This keeps the original 1600 × 900 PNG.
 
-Under **Share Vox Picta**, choose **X**, **Facebook**, **LINE**, or **Copy site URL** to invite someone to try the app. X includes `#vox_picta` below the public site URL. The link contains neither your painting nor its title.
+**Artwork with a caption.** Choose **Save / Share**. The image in the dialog includes your current title and the Vox Picta URL on a white strip below the original artwork. Long-press or click this image to save it at full resolution. You can close the dialog without posting anything. To change the caption, close the dialog, edit the title, and reopen it.
+
+**Save with the edited title.** Click or tap the original for `Your title.png` or the captioned image for `Your title_with-caption.png`. The share sheet receives the captioned filename too. The browser’s own right-click or long-press menu may assign a random filename instead.
+
+**Copy post text** copies the current title, site URL, and hashtag on three lines for use in Instagram, Facebook, mixi2, Threads, Bluesky, or another app. **Share on X** opens an editable draft in a new tab with the same text. Attach your saved image yourself. The link opens Vox Picta and does not publish your painting.
+
+```text
+“Evening light”
+https://sai8951.github.io/vox-picta/
+#VoxPicta
+```
+
+The **Share image** icon (a box with an upward arrow) sends only the full-resolution captioned PNG to the device share sheet. If the button is disabled, save the image and attach it manually.
+
+**Share Vox Picta** below the preview lets you introduce the site on X, Facebook, or LINE, or copy its URL. These links never include your artwork or its title.
 
 The interface is available in English and Japanese.
 
@@ -82,7 +90,7 @@ Audio processing and image generation take place locally on your device.
 - No server-side storage of your recordings.
 - No account required.
 - Microphone recordings are processed temporarily in memory.
-- Both PNGs are created locally. Vox Picta never uploads your painting. You choose whether to share the image or just the public site link.
+- Both PNGs are created on your device. Vox Picta does not upload the artwork or audio. Check the title before sharing a captioned image, especially if it came from a filename.
 
 <p align="right"><a href="#top">↑ Back to Top</a></p>
 
@@ -346,7 +354,9 @@ The browser and the [example YAML](config/cli_config_example.yaml) both use `tim
 | 2026-12-16 | Added microphone start and stop messages to the CLI and separate error messages for rendering, PNG saving, and JSON trace saving |
 | 2026-12-16 | Expanded `hue` and `mineral` from 7 to 17 reference colors each, concentrating color changes between C3 and F5 while preserving absolute pitch mapping |
 | 2026-12-16 | Added a [guide to all 19 painting style options](TECHNICAL.md#painting-style-settings) and navigation links in both guides |
-| 2026-12-16 | Separated artwork sharing from site links for X, Facebook, and LINE in the browser share menu |
+| 2026-12-16 | Added artwork sharing and links to the public site in the browser |
+| 2026-12-17 | Added full-resolution saving for original and captioned PNGs, image sharing through the device share sheet, and editable X drafts with the artwork title |
+| 2026-12-17 | Added permanent links below the preview to share Vox Picta on X, Facebook, or LINE and copy the site URL |
 
 The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
 

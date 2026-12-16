@@ -48,11 +48,10 @@ async function main() {
   try {
     const page = await browser.newPage({ locale: "ja", viewport: {width:390, height:844} });
     const title = page.locator("#art-title");
-    const save = page.locator("#save");
-    async function downloadAs(name, expected) {
-      const [download] = await Promise.all([page.waitForEvent("download"), save.click()]);
-      assert.equal(download.suggestedFilename(), name);
-      assert(fs.readFileSync(await download.path()).equals(expected));
+    const art = page.locator("#art");
+    async function checkOriginal(name, expected) {
+      assert.equal((await title.inputValue())+".png", name);
+      assert((await bytes("#art")).equals(expected));
     }
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
@@ -152,14 +151,14 @@ async function main() {
     await page.locator("#art").evaluate(el => el.decode());
     assert.equal(await page.locator("#art").evaluate(el => el.naturalWidth), 1600);
     assert(await title.isHidden());
-    assert(await save.isHidden());
     assert(await page.locator("#share").isHidden());
+    assert(await page.locator("#copy-site").isVisible());
     const published = await run(demo, "published");
     assert(published.png.equals(reference.png));
     assert.equal(await page.locator("#inspector").count(), 0);
-    assert(await save.isVisible());
+    assert(await page.locator("#share").isVisible());
     assert.equal(await title.inputValue(), "Happy_Birthday_Vox-Picta");
-    await downloadAs("Happy_Birthday_Vox-Picta.png", published.png);
+    await checkOriginal("Happy_Birthday_Vox-Picta.png", published.png);
     assert.equal(await page.locator(".extension").textContent(), ".png");
     assert.equal(await page.locator("#art-details").textContent(), "1600 × 900 (px)");
     await page.locator(".wordmark").screenshot({path:path.join(folder,"wordmark-mobile.png")});
@@ -168,7 +167,7 @@ async function main() {
     await title.fill("春の声.png");
     await title.press("Enter");
     assert.equal(await title.inputValue(), "春の声");
-    await downloadAs("春の声.png", published.png);
+    await checkOriginal("春の声.png", published.png);
     await title.fill("temporary");
     await title.press("Escape");
     assert.equal(await title.inputValue(), "春の声");
@@ -176,28 +175,28 @@ async function main() {
     await title.blur();
     assert.equal(await title.inputValue(), "夜_空_1");
     // Both the upload name and later edits are untrusted text, never markup or a URL.
-    const imageURL = await save.getAttribute("href");
+    const imageURL = await art.getAttribute("src");
     await title.fill('../<b id="name-marker">空</b>\u202e');
     assert.equal(await page.locator("#name-marker").count(), 0);
     await title.blur();
     assert(!/[<>"/\\\u202e]/u.test(await title.inputValue()));
-    assert.equal(await save.getAttribute("href"), imageURL);
+    assert.equal(await art.getAttribute("src"), imageURL);
     await title.fill("CON.png.PNG");
     await title.blur();
-    await downloadAs("_CON.png", published.png);
+    await checkOriginal("_CON.png", published.png);
     await title.fill("長い名前".repeat(55));
     await title.blur();
-    assert(Buffer.byteLength(await save.getAttribute("download")) <= 255);
+    assert(Buffer.byteLength((await title.inputValue())+".png") <= 255);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await title.fill("   ");
     await title.blur();
-    assert.equal(await save.getAttribute("download"), "Happy_Birthday_Vox-Picta.png");
+    assert.equal((await title.inputValue())+".png", "Happy_Birthday_Vox-Picta.png");
     await page.setViewportSize({width:1280,height:900});
     await title.fill("夕暮れのアリア");
     await title.blur();
     await page.locator(".wordmark").screenshot({path:path.join(folder,"wordmark-desktop.png")});
     await page.locator(".gallery").screenshot({path:path.join(folder,"caption-desktop.png")});
-    await downloadAs("夕暮れのアリア.png", published.png);
+    await checkOriginal("夕暮れのアリア.png", published.png);
     await page.setViewportSize({width:390,height:844});
     await run({name: "<em>声\u202e.wav", mimeType: "audio/wav", buffer: fs.readFileSync(three)}, "upload-name");
     assert.equal(await page.locator(".art-caption em").count(), 0);
@@ -211,16 +210,16 @@ async function main() {
     const live = await run(null, "release-mic");
     assert.equal(await title.inputValue(), "マイクの歌声");
     await title.fill("ひと声");
-    await downloadAs("ひと声.png", live.png);
+    await checkOriginal("ひと声.png", live.png);
     assert.equal(await page.locator("#inspector").count(), 0);
     const silent = await run(zero, "release-zero");
     assert.equal(await title.inputValue(), "人の声が聴こえない");
     assert.match(await page.locator("#status").textContent(), /無音/);
-    await downloadAs("人の声が聴こえない.png", silent.png);
+    await checkOriginal("人の声が聴こえない.png", silent.png);
     await title.fill("静寂");
     await page.click("[data-language=en]");
     assert.equal(await title.inputValue(), "静寂");
-    await downloadAs("静寂.png", await bytes("#art"));
+    await checkOriginal("静寂.png", await bytes("#art"));
     await run(noise,"release-noise");
     assert.equal(await title.inputValue(), "No voice detected");
     assert.match(await page.locator("#status").textContent(), /No voice/);
@@ -238,7 +237,6 @@ async function main() {
       await Promise.all([page.waitForEvent("load"), home.click()]);
       assert.equal(page.url(), release);
       assert(await page.locator("#sample-title").isVisible());
-      assert(await save.isHidden());
       assert(await page.locator("#share").isHidden());
       assert(await title.isHidden());
     }
@@ -255,7 +253,7 @@ async function main() {
     }, { once: true }));
     await run(three, "continue-processing");
     assert.deepEqual(prompts, ["Stop creating this painting and return to the sample?"]);
-    assert(await save.isVisible());
+    assert(await page.locator("#share").isVisible());
 
     await page.click("[data-language=ja]");
     await page.click("#record-mic");
