@@ -47,7 +47,7 @@
           </button>
         </div>
         <time id="mic-time" class="mic-time" datetime="PT0S" hidden>0:00</time>
-        <p id="mic-privacy-note" class="mic-privacy-note" data-i18n="micPrivacy">音声は端末内で処理し、作品ができたら破棄します。共有するのは作品名入りのPNG画像とサイトのURLです。</p>
+        <p id="mic-privacy-note" class="mic-privacy-note" data-i18n="micPrivacy">音声は端末内で処理し、作品ができたら破棄します。保存やシェアに音声は含まれません。</p>
         <div id="duration-guide" class="duration-guide">
           <strong data-i18n="durationLabel">音声の長さの目安</strong>
           <dl>
@@ -101,7 +101,7 @@
             <a id="sample-source" class="caption-detail sample-source" href="./assets/Happy_Birthday_Vox-Picta.m4a" data-i18n="sampleArtist" aria-pressed="false">歌唱 斎藤さい (sai8951)</a>
             <label id="filename" class="art-title filename" hidden>
               <span class="title-stem">
-                <input id="art-title" type="text" maxlength="251" size="1" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="保存する作品名（拡張子を除く）" data-i18n-label="editTitle">
+                <input id="art-title" type="text" maxlength="251" size="1" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="作品名を編集（拡張子を除く）" data-i18n-label="editTitle">
               </span>
               <span class="extension" aria-hidden="true">.png</span>
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
@@ -110,41 +110,54 @@
             </label>
             <p id="art-details" class="caption-detail" hidden>1600 × 900 (px)</p>
           </div>
-          <div class="art-actions">
-            <button id="share" aria-expanded="false" aria-controls="share-options" type="button" class="button save" hidden disabled>
-              <span data-i18n="share">シェア</span>
-              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/>
-              </svg>
-            </button>
-            <a id="save" class="button save" download hidden><span data-i18n="savePng">PNGを保存</span> <span aria-hidden="true">↓</span></a>
-          </div>
+          <button id="share" aria-haspopup="dialog" aria-controls="share-dialog" type="button" class="button save" hidden>
+            <span data-i18n="saveShare">保存 / シェア</span>
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/>
+            </svg>
+          </button>
         </div>
-        <div class="share-options" id="share-options" hidden>
-          <div class="share-group" role="group" aria-labelledby="share-art-label">
-            <p class="share-heading" id="share-art-label" data-i18n="shareArt">作品をシェア</p>
-            <button id="share-other" type="button" data-i18n="shareOther">アプリで共有</button>
-            <button id="share-x" type="button" data-i18n="shareX">Xでシェア</button>
-            <button id="share-instagram" type="button">Instagram</button>
-            <button id="copy-image" type="button" data-i18n="copyImage">画像をコピー</button>
-            <a id="save-share" download data-i18n="saveShare">画像を保存</a>
-            <p id="share-help" data-i18n="shareHelp">Xではクリップボードにコピーされた画像を投稿欄に貼り付けてください。Instagramでは画像を保存してから投稿します。</p>
-            <a id="open-x" target="_blank" rel="noopener noreferrer" data-i18n="openX" hidden>Xの投稿画面を開く</a>
-            <a id="open-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" data-i18n="openInstagram" hidden>Instagramを開く</a>
-          </div>
-          <div class="share-group" role="group" aria-labelledby="share-site-label">
-            <p class="share-heading" id="share-site-label" data-i18n="shareSite">Vox Pictaを紹介</p>
+        <p class="save-hint"><span data-i18n="clickHint">画像をクリックして作品名で原寸保存。</span><span data-i18n="touchHint">画像を長押しして原寸保存。</span></p>
+        <section class="site-share" aria-labelledby="site-heading">
+          <h3 id="site-heading" data-i18n="introduce">Vox Pictaを紹介</h3>
+          <div class="site-links">
             <a id="site-x" target="_blank" rel="noopener noreferrer">X</a>
             <a id="site-facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
-            <a id="share-line" target="_blank" rel="noopener noreferrer">LINE</a>
-            <button id="copy-url" type="button" data-i18n="copyUrl">サイトURLをコピー</button>
-            <p data-i18n="siteHelp">公開サイトのURLを共有します。Xでは #vox_picta も入ります。作品や作品名は含まれません。</p>
-            <input id="site-url" type="text" readonly hidden aria-label="Vox Picta URL">
+            <a id="site-line" target="_blank" rel="noopener noreferrer">LINE</a>
+            <button id="copy-site" type="button">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/>
+              </svg>
+              <span data-i18n="copySite">URLをコピー</span>
+            </button>
           </div>
-        </div>
-        <p id="share-status" role="status"></p>
+          <input id="site-url" type="text" readonly aria-label="Vox Picta URL" hidden>
+          <p id="site-status" role="status"></p>
+        </section>
       </figcaption>
     </figure>
   </main>
+  <dialog id="share-dialog" aria-labelledby="share-heading">
+    <div class="share-header">
+      <h2 id="share-heading" tabindex="-1" autofocus data-i18n="saveShare">保存 / シェア</h2>
+      <button id="close-share" type="button" aria-label="閉じる" data-i18n-label="closeShare">×</button>
+    </div>
+    <img id="share-preview" alt="作品名入りのシェア用PNG" data-i18n-alt="sharePreview" hidden>
+    <p id="preview-status" role="status"></p>
+    <p class="save-hint"><span data-i18n="clickHint">画像をクリックして作品名で原寸保存。</span><span data-i18n="touchHint">画像を長押しして原寸保存。</span></p>
+    <div class="share-actions">
+      <button id="copy-link" type="button" class="button save" data-i18n="copyLink">投稿文をコピー</button>
+      <a id="share-x" class="button save" target="_blank" rel="noopener noreferrer" data-i18n="shareX">Xでシェア</a>
+      <button type="button" class="button save" id="share-image" data-i18n-label="shareImage" aria-label="画像を共有" disabled>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/>
+        </svg>
+      </button>
+    </div>
+    <textarea id="copy-manual" rows="3" readonly aria-label="投稿文" data-i18n-label="copyLink" hidden></textarea>
+    <p id="copy-status" role="status"></p>
+    <p data-i18n="attachHint">保存した作品を投稿に添付してください。</p>
+    <p id="share-status" role="status"></p>
+  </dialog>
 </body>
 </html>
