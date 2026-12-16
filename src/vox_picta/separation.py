@@ -51,10 +51,11 @@ def _windows(blocks, predict):
     used = 0
 
     def separate():
-        vocals = predict(window)
+        stems = predict(window)
         if tail is not None:
-            vocals[:OVERLAP] = tail * (1-fade) + vocals[:OVERLAP] * fade
-        return vocals
+            weight = fade[:, None] if stems.ndim == 2 else fade
+            stems[:OVERLAP] = tail * (1-weight) + stems[:OVERLAP] * weight
+        return stems
 
     for block in blocks:
         while len(block):
@@ -63,9 +64,9 @@ def _windows(blocks, predict):
             used += n
             block = block[n:]
             if used == WINDOW:
-                vocals = separate()
-                yield vocals[:-OVERLAP]
-                tail = vocals[-OVERLAP:].copy()
+                stems = separate()
+                yield stems[:-OVERLAP]
+                tail = stems[-OVERLAP:].copy()
                 window[:OVERLAP] = window[-OVERLAP:]
                 used = OVERLAP
     if tail is not None and used == OVERLAP:
@@ -75,7 +76,7 @@ def _windows(blocks, predict):
         yield separate()[:used]
 
 
-def vocal_blocks(blocks, *, microphone=False):
+def vocal_blocks(blocks, *, microphone=False, accompaniment=None):
     """Use local weights only. No shell, downloads, input paths or saved stems."""
     python = os.getenv("VOX_SPLEETER_PYTHON")
     if not python or not Path(python).is_absolute() or not Path(python).is_file():
@@ -87,21 +88,29 @@ def vocal_blocks(blocks, *, microphone=False):
     env = dict(os.environ, MODEL_PATH=str(models), TF_CPP_MIN_LOG_LEVEL="2",
                TF_NUM_INTRAOP_THREADS="4", TF_NUM_INTEROP_THREADS="1")
     command = [python, "-I", str(Path(__file__).with_name("_spleeter.py")), str(WINDOW)]
+    channels = 1
+    if accompaniment is not None:
+        command.append("--accompaniment")
+        channels = 2
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env) as worker:
         def predict(stereo):
             worker.stdin.write(stereo.tobytes())
             worker.stdin.flush()
-            raw = worker.stdout.read(WINDOW * 4)
-            if len(raw) != WINDOW * 4:
-                raise AudioError("Spleeter did not return a complete vocal window.")
-            return np.frombuffer(raw, dtype="<f4").copy()
+            size = WINDOW * channels * 4
+            raw = worker.stdout.read(size)
+            if len(raw) != size:
+                raise AudioError("Spleeter did not return a complete window.")
+            return np.frombuffer(raw, dtype="<f4").reshape(WINDOW, channels).copy()
 
         try:
             source = _capture(blocks) if microphone else blocks
-            for vocals in _windows(_stereo(source), predict):
+            for stems in _windows(_stereo(source), predict):
                 # Bound the downstream sinc resampler's interpolation workspace.
-                for i in range(0, len(vocals), 16384):
-                    yield RATE, vocals[i:i+16384, None]
+                for i in range(0, len(stems), 16384):
+                    chunk = stems[i:i+16384]
+                    if accompaniment is not None:
+                        accompaniment(chunk[:, 1])
+                    yield RATE, chunk[:, :1]
             worker.stdin.close()
             if worker.wait() != 0:
                 raise AudioError("Spleeter exited unsuccessfully.")

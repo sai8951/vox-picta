@@ -12,6 +12,25 @@ from vox_picta import cli, separation
 from vox_picta.audio import AudioError
 
 
+@pytest.mark.parametrize("vocals", ["true", "false"])
+@pytest.mark.parametrize("wash", ["true", "false"])
+def test_split_yaml_options(tmp_path, vocals, wash):
+    config = tmp_path / "cli.yaml"
+    paths = "input: mix.wav\noutput: painting.png\n"
+    config.write_text(paths + f"split:\n  vocal_split: {vocals}\n  underpaint: {wash}\n")
+    args = cli._config_args(config)
+    assert ("--split" in args) == (vocals == "true")
+    assert ("--split-underpaint" in args) == (wash == "true")
+
+
+@pytest.mark.parametrize("setting", ["vocal_split: 1", "underpaint: 'false'", "underpant: true"])
+def test_invalid_split_settings(tmp_path, setting):
+    config = tmp_path / "cli.yaml"
+    config.write_text(f"input: mix.wav\noutput: painting.png\nsplit:\n  {setting}\n")
+    with pytest.raises(ValueError, match=r"split\."):
+        cli._config_args(config)
+
+
 @pytest.mark.parametrize("length", [1, 31, 32, 33, 56, 57, 241])
 def test_split_clock_and_overlap(monkeypatch, length):
     monkeypatch.setattr(separation, "WINDOW", 32)

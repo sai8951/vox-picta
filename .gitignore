@@ -46,5 +46,11 @@ vox-picta*.json
 !/web/assets/Happy_Birthday_Vox-Picta.png
 !/web/assets/Happy_Birthday_Vox-Picta.m4a
 
+# Happy Birthday comparison in TECHNICAL.md
+!/docs/audio/happy-birthday-mix.wav
+!/docs/images/happy-birthday-mix.png
+!/docs/images/happy-birthday-vocals.png
+!/docs/images/happy-birthday-underpainting.png
+
 # Optional local separation weights
 /pretrained_models/

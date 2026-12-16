@@ -284,7 +284,8 @@ Wanna go beyond the browser? Explore the engine, run Vox Picta locally, and unlo
 
 **[Explore the technical documentation →](TECHNICAL.md)**
 
-[Run the CLI with a YAML file](TECHNICAL.md#run-from-a-yaml-file) to paint the included recording or sing into your microphone.
+- Run the CLI [from a YAML file](TECHNICAL.md#run-from-a-yaml-file) to reuse your settings or [with command-line arguments](TECHNICAL.md#run-with-command-line-arguments) for a single run.
+- Both methods support the same [audio and video file formats](TECHNICAL.md#supported-input-file-extensions), live singing through your microphone, and [optional vocal separation](TECHNICAL.md#optional-vocal-source-separation).
 
 ---
 
@@ -301,6 +302,10 @@ Wanna go beyond the browser? Explore the engine, run Vox Picta locally, and unlo
 | 2026-12-15 | Introduced one gesture per vocal event, pitch-driven color and motion, staccato dots, shout splashes, and phrase-based composition |
 | 2026-12-15 | Added timbre-sensitive layering, formant-assisted whisper detection, white pigment with a blue-gray bleed, and editable artwork titles in the browser |
 | 2026-12-15 | Added optional Spleeter vocal separation to the local CLI |
+| 2026-12-16 | Refined the *iwa-enogu* palette with finer color transitions from C3 to F5 while keeping pigments tied to absolute pitch |
+| 2026-12-16 | Added reusable YAML settings, microphone recording until Enter is pressed, and automatic file numbering to the local CLI |
+| 2026-12-16 | Introduced experimental underpainting in the local CLI, turning separated accompaniment into translucent washes beneath the singer’s brushstrokes |
+| 2026-12-16 | Illustrated the three painting modes with [the same performance of *Happy Birthday*](TECHNICAL.md#happy-birthday-three-ways) in the new technical guide |
 
 The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
 

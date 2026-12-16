@@ -4,7 +4,10 @@
 
 - [Technical Overview](#technical-overview)
 - [Run Locally](#run-locally)
-  - [Run the CLI with a YAML file](#run-from-a-yaml-file)
+  - [Set up the Python environment](#set-up-the-python-environment)
+  - [Supported input file extensions](#supported-input-file-extensions)
+  - [Run from a YAML file](#run-from-a-yaml-file)
+  - [Run with command-line arguments](#run-with-command-line-arguments)
 - [Optional Vocal Source Separation](#optional-vocal-source-separation)
 - [Technical References](#technical-references)
 
@@ -36,6 +39,11 @@ Composition and pigment textures are deterministic for the same decoded samples,
 
 ## 💻 Run Locally
 
+Set up the environment once, then **choose one way to run the CLI**.
+
+- [Run from a YAML file](#run-from-a-yaml-file) to reuse your settings across recordings. This is the recommended starting point.
+- [Run with command-line arguments](#run-with-command-line-arguments) to specify the input, output, and options for a single run.
+
 ### Set up the Python environment
 
 The standard setup works without Spleeter. For [optional vocal separation](#optional-vocal-source-separation), add the separate Spleeter environment after completing these steps.
@@ -48,6 +56,27 @@ conda env create --file environment.yml
 conda activate voxpicta
 python -m pip install --no-index --no-deps --no-build-isolation -e .
 ```
+
+If you already have a `voxpicta` environment without PyYAML, run `conda install -n voxpicta -c conda-forge pyyaml`.
+
+#### Microphone setup
+
+For microphone input with either method, install the recording dependency once. Skip this step for audio and video files.
+
+```bash
+conda install -n voxpicta --override-channels -c conda-forge 'python-sounddevice>=0.5,<0.6'
+```
+
+Grant microphone access if prompted. The CLI normally analyzes audio as you record.
+
+### Supported input file extensions
+
+Both CLI methods accept the same audio and video files.
+
+- **Audio** — `.m4a`, `.wav`, `.mp3`, `.flac`, `.ogg`, `.opus`, `.aif`, `.aiff`, `.caf`, `.au`, `.w64`
+- **Video** — `.mp4`, `.mov`, `.m4v`, `.webm`, `.mkv`, `.avi`, `.3gp`, `.ogv`
+
+FFmpeg reads the first audio track from M4A and the video formats above. Video frames have no effect on the painting. SoundFile reads other audio files. The codecs available in your installation determine which files can be decoded.
 
 ### Run from a YAML file
 
@@ -69,9 +98,9 @@ input: web/assets/Happy_Birthday_Vox-Picta.m4a
 output: outputs/birthday.png
 ```
 
-To paint your own audio or video, change `input`. Paths can be absolute or relative to the directory where you run the command.
+To paint your own audio or video, keep `mode: file` and change `input`. For example, use `input: recordings/take.mov` for a video. Paths can be absolute or relative to the directory where you run the command.
 
-**Sing into the microphone.** The example defaults to `mode: mic`. Install the [microphone dependency](#record-directly-from-a-microphone) once. You can keep the file path in `input` when you switch modes.
+**Sing into the microphone.** The example defaults to `mode: mic`. Complete the [microphone setup](#microphone-setup) once. You can keep the file path in `input` when you switch modes.
 
 ```yaml
 mode: mic
@@ -103,31 +132,40 @@ Vox Picta creates missing output directories and prints the saved path. Repeated
 
 Set `debug_json: true` to save a matching trace such as `birthday_001.json` beside the PNG. You can also specify a separate JSON path. If either name is taken, both files advance to the next available number.
 
-### Paint the included recording with individual arguments
+### Run with command-line arguments
 
-```sh
-conda run -n voxpicta vox-picta --whisper web/assets/Happy_Birthday_Vox-Picta.m4a outputs/birthday.png
+This method needs no YAML file. In a new terminal, open the repository and activate the environment.
+
+```bash
+cd path/to/vox-picta
+conda activate voxpicta
 ```
 
-The public browser uses `field` composition, the `iwa` palette, timbre-sensitive layering, and cool-edged white whispers. **Run the CLI with `--whisper` to match those painting settings.** The plain CLI defaults to `glaze` layering with whisper detection off. Use `--layers timbre` on its own for voice-sensitive layering without unpitched whispers.
+Choose one of the examples below. Run `vox-picta --help` to see all available options.
 
-### Generate a painting from a video
+#### Paint the included recording
 
-```sh
-conda run -n voxpicta vox-picta recordings/take.mov outputs/take-from-video.png
+```bash
+vox-picta --whisper web/assets/Happy_Birthday_Vox-Picta.m4a outputs/birthday.png
 ```
 
-Only the audio track is used. Video frames do not contribute to the artwork.
+Use `--whisper` to match the browser and example YAML settings, including timbre-sensitive layering and cool-edged white whispers. With no style flags, the CLI uses `glaze` layering with whisper detection off. Use `--layers timbre` on its own for voice-sensitive layering without unpitched whispers.
 
-### Record directly from a microphone
+#### Generate a painting from a video
 
-```sh
-conda install -n voxpicta --override-channels -c conda-forge 'python-sounddevice>=0.5,<0.6'
-
-conda run --no-capture-output -n voxpicta vox-picta --record 10 outputs/live.png
+```bash
+vox-picta recordings/take.mov outputs/take-from-video.png
 ```
 
-Grant microphone access if prompted. The CLI normally analyzes blocks as you record.
+Only the audio track contributes to the painting.
+
+#### Record directly from a microphone
+
+After [microphone setup](#microphone-setup), use `--until-enter` to sing without a time limit. Press Enter to finish and save, or use `--record 10` instead to set a ten-second limit.
+
+```bash
+vox-picta --until-enter outputs/live.png
+```
 
 <a name="optional-vocal-source-separation"></a>
 
@@ -135,9 +173,19 @@ Grant microphone access if prompted. The CLI normally analyzes blocks as you rec
 
 **Local CLI only · Experimental · Off by default.** The `--split` option uses [Deezer’s Spleeter](https://github.com/deezer/spleeter) to estimate a vocal track before painting. Separation is unavailable in both the hosted app and locally served browser builds.
 
-A painting of the **full mix** can hold the sound of a room, a chord swelling under a vowel, or the pulse of the accompaniment. A painting of the **extracted voice** can bring the singer’s phrasing back into focus when instruments are loud. Separation can also take away breath, rasp, or the fragile end of a note. Both paintings are interpretations of the same performance.
+#### Happy Birthday, three ways
 
-In one experiment, adding synthetic chords and percussion about 6 dB louder than the *Happy Birthday* vocal changed the painting from 23 marks to 47. Separating the voice yielded 28. In a separate test, a soft, breathy synthetic voice left 11 marks before separation and none afterward. A detail the model filters out may be the very thing you want to paint.
+[🎙️ Listen to the original solo vocal (M4A)](web/assets/Happy_Birthday_Vox-Picta.m4a)  
+[🎧 Listen with accompaniment (WAV, 23 s)](docs/audio/happy-birthday-mix.wav)
+
+We mixed the creator’s *Happy Birthday* vocal with chords and percussion synthesized locally from sine waves and noise. The backing track was about 6 dB louder than the voice. All three paintings use the same mix and `--whisper` settings. Select a painting to open the full-size PNG.
+
+| Full mix | Vocals only | Vocals over accompaniment |
+| :---: | :---: | :---: |
+| [![Red arcs and blue splashes spread across the paper.](docs/images/happy-birthday-mix.png)](docs/images/happy-birthday-mix.png) | [![Gold, green and blue strokes cross the warm paper.](docs/images/happy-birthday-vocals.png)](docs/images/happy-birthday-vocals.png) | [![The same strokes float over pale ochre, green and indigo washes.](docs/images/happy-birthday-underpainting.png)](docs/images/happy-birthday-underpainting.png) |
+| *Voice and instruments together produce 47 marks.* | *Spleeter isolates the voice, leaving 28 marks.* | *The same 28 marks sit over a wash painted by the backing track.* |
+
+The original solo recording produced 23 marks. Separation can also take away breath, rasp, or the fragile end of a note. In a separate test, a soft, breathy synthetic voice left 11 marks before separation and none afterward.
 
 #### Set up the separation worker
 
@@ -201,25 +249,55 @@ Check that `2stems/` directly contains `checkpoint`, `model.index`, and `model.d
 
 Spleeter is released under the [MIT License](https://github.com/deezer/spleeter/blob/master/LICENSE). The authors describe the code and pretrained weights as MIT-licensed in the [Distribution section of their paper](https://joss.theoj.org/papers/10.21105/joss.02154.pdf#page=3). Rights to the music and recordings remain separate.
 
-#### Paint the same performance both ways
+#### Reproduce the three paintings
 
-The included sample is unaccompanied. Try these pairs again with a backing track by changing `take` and choosing fresh output names.
+After [setting up Spleeter](#set-up-the-separation-worker), choose either method below. Both use the [same recording with accompaniment](docs/audio/happy-birthday-mix.wav).
 
-```sh
-take="web/assets/Happy_Birthday_Vox-Picta.m4a"
+##### Using YAML
 
-# Full mix, then extracted vocals
-conda run -n voxpicta vox-picta "$take" outputs/mix.png
-conda run -n voxpicta vox-picta --split "$take" outputs/vocals.png
+Start with the [example settings](config/cli_config_example.yaml). Edit these fields in `config/cli_config.yaml` and keep the painting settings unchanged.
 
-# The same comparison with the browser's whisper and layering settings
-conda run -n voxpicta vox-picta --whisper "$take" outputs/mix-whisper.png
-conda run -n voxpicta vox-picta --whisper --split "$take" outputs/vocals-whisper.png
+```yaml
+mode: file
+input: docs/audio/happy-birthday-mix.wav
+output: outputs/mix.png
+split:
+  vocal_split: false
+  underpaint: false
+```
+
+[Run the YAML command](#start-the-cli) once per row, changing the two settings under `split`. The CLI numbers the output files automatically.
+
+| Painting | `vocal_split` | `underpaint` |
+| --- | --- | --- |
+| Full mix | `false` | `false` |
+| Vocals only | `true` | `false` |
+| Vocals over accompaniment | `true` | `true` |
+
+Setting `underpaint: true` automatically enables separation even if `vocal_split` is false.
+
+##### Using command-line arguments
+
+From the repository root with the `voxpicta` environment active, run these three commands.
+
+```bash
+take="docs/audio/happy-birthday-mix.wav"
+vox-picta --whisper "$take" outputs/mix.png
+vox-picta --whisper --split "$take" outputs/vocals.png
+vox-picta --whisper --split-underpaint "$take" outputs/underpainting.png
 ```
 
 The switches are independent. `--split` changes the signal that enters analysis. `--whisper` changes how the engine listens and paints. It cannot restore breath that separation has already removed.
 
-The worker processes overlapping 44.1 kHz stereo windows and crossfades their vocal estimates before feeding mono blocks to the shared analyzer. With `--record` and `--split` together, the CLI stores the recording in a temporary file and starts separation after capture ends. Allow disk space for the recording.
+#### Paint the accompaniment beneath the voice
+
+The worker processes overlapping 44.1 kHz stereo windows and crossfades their vocal estimates before feeding mono blocks to the shared analyzer. When recording with either separation mode, the CLI stores the recording in a temporary file and starts separation after capture ends. Allow disk space for the recording.
+
+The worker returns both stems from one pass and crossfades them on the same clock. Each 1.5-second interval of accompaniment contributes a translucent wash near the average position of the vocal brush during that interval. Bass adds indigo, mids add celadon, and treble adds ochre. Louder passages spread more pigment. During instrumental breaks, the wash moves across the paper. Very quiet stretches can leave the paper untouched.
+
+A thin outer wash spreads from each pigment pool into the surrounding paper. Where a vocal stroke and the ground share a similar hue, the ground becomes less saturated and more transparent near the stroke. The pigment centers and vocal brush commands stay in place.
+
+Only the vocal stem drives the brush. A recording with no detected voice can still produce a wash. Separation artifacts can tint the ground, even in an unaccompanied performance. The CLI saves no separate audio tracks.
 
 #### Measured cost of a five-minute painting
 

@@ -18,15 +18,20 @@ def main():
     # its generator. Librosa feeds each window synchronously into the model.
     engine = Separator("spleeter:2stems", stft_backend=STFTBackend.LIBROSA, multiprocess=False)
     size = int(sys.argv[1])
+    stems = ("vocals", "accompaniment") if "--accompaniment" in sys.argv else ("vocals",)
     while True:
         raw = sys.stdin.buffer.read(size * 8)
         if not raw:
             return
         stereo = np.frombuffer(raw, dtype="<f4").reshape(size, 2)
-        vocals = engine.separate(stereo)["vocals"]
-        if vocals.shape != stereo.shape or not np.isfinite(vocals).all():
-            raise ValueError("Invalid vocal signal")
-        output.write(vocals.mean(axis=1).astype("<f4").tobytes())
+        prediction = engine.separate(stereo)
+        channels = []
+        for name in stems:
+            signal = prediction[name]
+            if signal.shape != stereo.shape or not np.isfinite(signal).all():
+                raise ValueError("Invalid " + name + " signal")
+            channels.append(signal.mean(axis=1))
+        output.write(np.column_stack(channels).astype("<f4", copy=False).tobytes())
         output.flush()
 
 

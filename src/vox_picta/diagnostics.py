@@ -29,13 +29,15 @@ def command(s):
                 curvature=_values(np.gradient(direction)/np.maximum(.001, distance)))
 
 
-def trace_parts(features, comp, timings, style, *, summary=False, separation=None):
+def trace_parts(features, comp, timings, style, *, summary=False, separation=None, underpaint=False):
     # Build each event separately to avoid a nested Python object per value for the whole song.
     meta = dict(events=len(comp.strokes), voiced_s=comp.voiced_s, occupancy=comp.occupancy,
                 coverage=comp.coverage, timings=timings, style=asdict(style),
                 feature_bytes=features.nbytes, command_bytes=sum(s.nbytes for s in comp.strokes))
     if separation:
         meta["separation"] = separation
+    if underpaint:
+        meta["split_underpaint"] = True
     if summary:
         meta["summary_only"] = True
         yield json.dumps(dict(meta=meta))
