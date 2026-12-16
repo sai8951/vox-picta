@@ -282,9 +282,9 @@ These are open questions rather than claims about the capabilities of the curren
 
 **[Explore the technical documentation →](TECHNICAL.md)**
 
-[Run the CLI with a YAML file](TECHNICAL.md#run-from-a-yaml-file) to paint the included recording or sing into your microphone.
+Run the CLI [from a YAML file](TECHNICAL.md#run-from-a-yaml-file) to reuse your settings or [with command-line arguments](TECHNICAL.md#run-with-command-line-arguments) for a single run.
 
-Want to go beyond the browser? Explore the engine, run Vox Picta locally, and unlock optional vocal separation.
+Both CLI methods accept the same [audio and video file formats](TECHNICAL.md#supported-input-file-extensions) and support [optional vocal separation](TECHNICAL.md#optional-vocal-source-separation).
 
 ---
 
