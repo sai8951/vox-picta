@@ -121,12 +121,23 @@ python src/vox_picta/cli.py --config config/cli_config.yaml
 
 The installed command also accepts `vox-picta --config config/cli_config.yaml`. Use `--config` on its own.
 
-In microphone mode, **press Enter in the terminal when you finish singing**. In file mode, rendering starts automatically after analysis.
+In microphone mode, wait for **🔴 REC** before singing. **Press Enter in the terminal when you finish singing.** Recording also stops when the time limit is reached. File input skips both recording messages.
 
 ```text
+Press Enter to finish and save.
+🔴 REC
+⏹️ REC STOP
 🎨 Rendering...
 🎊 Successfully Saved outputs/birthday.png 🥳🎉
 ```
+
+If rendering or saving fails, the CLI exits with status 1 and reports the cause in the terminal. The message identifies the step that failed.
+
+| Message | What to check |
+| --- | --- |
+| `❌ Rendering failed 😭` | The painting could not be rendered. If the error is `MemoryError`, free up memory before trying again. |
+| `❌ PNG save failed 😭` | Check available disk space and write permissions for the output directory. |
+| `❌ JSON save failed 😭` | The PNG is already saved at the path printed above. Check the trace directory and disk space. The JSON file may be incomplete. |
 
 Vox Picta creates missing output directories and prints the saved path. Repeated runs keep each painting as `birthday.png`, `birthday_001.png`, `birthday_002.png`, and so on.
 
