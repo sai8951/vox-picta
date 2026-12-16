@@ -49,8 +49,6 @@ conda activate voxpicta
 python -m pip install --no-index --no-deps --no-build-isolation -e .
 ```
 
-If you already have a `voxpicta` environment without PyYAML, run `conda install -n voxpicta -c conda-forge pyyaml`.
-
 ### Run from a YAML file
 
 #### Prepare your local settings once
