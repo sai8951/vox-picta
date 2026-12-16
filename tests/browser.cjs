@@ -160,6 +160,25 @@ async function main() {
     await page.click("[data-language=en]");
     assert.equal(await galleryTitle.textContent(),"Sample Artwork");
     await page.click("[data-language=ja]");
+    const input = page.locator("#recording");
+    const formats = (await page.locator("#input-hint").innerText()).match(/\b[A-Z0-9]{2,4}\b/gi);
+    assert.equal(await input.getAttribute("accept"),formats.map(ext=>"."+ext.toLowerCase()).join(","));
+    const sample = await art.getAttribute("src");
+    // A readable WAV with an unlisted suffix must stop before decoding.
+    await input.setInputFiles({name:"voice.wav.avi",mimeType:"audio/wav",buffer:fs.readFileSync(three)});
+    assert.equal(await page.locator("#feedback.is-error #status").textContent(),
+      "このファイル形式には対応していません。");
+    await page.click("[data-language=en]");
+    await page.locator("#drop-zone").evaluate(zone => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File(["test"],"recording",{type:"video/mp4"}));
+      zone.dispatchEvent(new DragEvent("drop",{dataTransfer,bubbles:true,cancelable:true}));
+    });
+    assert.equal(await page.locator("#feedback.is-error #status").textContent(),
+      "This file format is not supported.");
+    assert.equal(await art.getAttribute("src"),sample);
+    assert(await input.isEnabled());
+    await page.click("[data-language=ja]");
     const published = await run(demo, "published");
     assert(await saveHint.isVisible());
     assert.equal(await galleryTitle.textContent(),"あなたの作品");
@@ -239,7 +258,7 @@ async function main() {
     await page.locator(".gallery").screenshot({path:path.join(folder,"caption-desktop.png")});
     await checkOriginal("夕暮れのアリア.png", published.png);
     await page.setViewportSize({width:390,height:844});
-    await run({name: "<em>声\u202e.wav", mimeType: "audio/wav", buffer: fs.readFileSync(three)}, "upload-name");
+    await run({name: "<em>声\u202e.WAV", mimeType: "audio/wav", buffer: fs.readFileSync(three)}, "upload-name");
     assert.equal(await page.locator(".art-caption em").count(), 0);
     assert.equal(await title.inputValue(), "_em_声");
     await page.goto(release+"?debug&layers=reserve&layout=spiral&whisper=pure");

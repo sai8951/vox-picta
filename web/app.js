@@ -7,6 +7,7 @@ import { setupSharing } from "./share.js";
 
 const { LANGUAGE_CHANGE, text } = window.voxPictaLanguage;
 const fileInput = document.querySelector("#recording");
+const extensions = fileInput.accept.split(",").map(value => value.trim().toLowerCase());
 const choose = document.querySelector("#choose");
 const recordMic = document.querySelector("#record-mic");
 const micLabel = document.querySelector("#mic-label");
@@ -184,6 +185,11 @@ function startAnalysis(rate) {
 
 async function makeArtwork(file, fromMic = false) {
   if (!file || fileInput.disabled) return;
+  // The picker only suggests formats. Enforce the same list for drops and manual selections.
+  if (!fromMic && !extensions.some(extension => file.name.toLowerCase().endsWith(extension))) {
+    report("unsupportedFormat", true);
+    return;
+  }
   const title = fromMic ? null : (file.name.replace(/\.[^.]+$/u, "") || "Vox Picta");
   setInputState("processing");
   spinner.hidden = false;
