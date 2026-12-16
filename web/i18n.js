@@ -152,7 +152,7 @@ window.voxPictaLanguage = (() => {
       sample: "Sample Artwork",
       sampleArtist: "Sung by me (GitHub: sai8951, Twitter: @sai_e1113)",
       sampleAlt: "A sample image for Happy Birthday Vox-Picta",
-      generated: "Your artwork",
+      generated: "Your Artwork",
       generatedAlt: "A painting generated from your voice",
       silentAlt: "The words 'No voice detected' on a white background",
       silentLabel: "No voice detected",
