@@ -65,13 +65,17 @@ def unit(x):
     return np.clip(x, 0, 1)
 
 
+def interpolate_rgb(pitch, stops, pigments):
+    return np.column_stack([np.interp(pitch, stops, c) for c in zip(*pigments)])
+
+
 def colors(pitch, harmonic, centroid, style):
     light = unit((np.log2(np.maximum(centroid, 180)) - 8) / 4)
     if style.palette == "iwa":
-        base = np.column_stack([np.interp(pitch, style.iwa_pitches, c) for c in zip(*style.iwa)])
+        base = interpolate_rgb(pitch, style.iwa_pitches, style.iwa)
         return np.clip(base * (.68 + .52*light[:, None] + .12*harmonic[:, None]), 0, 255)
     if style.palette == "mineral":
-        base = np.column_stack([np.interp(pitch, style.pitches, c) for c in zip(*style.minerals)])
+        base = interpolate_rgb(pitch, style.pitches, style.minerals)
         return np.clip(base * (.81 + .32 * light[:, None] + .09 * harmonic[:, None]), 0, 255)
     # Interpolate the unwrapped hue, then convert HSV to RGB continuously.
     hue = np.interp(pitch, style.pitches, style.hues) / 60

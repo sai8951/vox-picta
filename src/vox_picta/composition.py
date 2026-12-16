@@ -6,7 +6,7 @@ from math import cos, exp, pi, sin
 import numpy as np
 
 from .events import smooth
-from .mapping import Stroke
+from .mapping import Stroke, interpolate_rgb
 from .style import DEFAULT
 
 CANVAS_SIZE = (1600, 900)
@@ -259,16 +259,16 @@ def _accents(strokes, style):
     center = np.median(brightness)
     spread = max(.16, np.median(np.abs(brightness-center))*1.48)
     weights = np.clip(((brightness-center)/spread-.58)*2.1, 0, 1)
-    register = np.median([s.contour.mean() for s in strokes])
     for s, w in zip(strokes, weights):
         if w > 0:
-            accent = np.column_stack([np.interp(.23*s.contour + .77*register, style.iwa_pitches, c)
-                                      for c in zip(*style.accents)])
-            mix = style.accent_load*w*w*(3-2*w)/(1+(np.ptp(s.contour)/8)**4)
+            # Timbre controls the amount. Both pigments follow absolute pitch.
+            voiced = slice(None) if s.white is None else ~s.white
+            pitch = s.pitch[voiced]
+            accent = interpolate_rgb(pitch, style.iwa_pitches, style.accents)
+            mix = style.accent_load*w*w*(3-2*w)/(1+(np.ptp(pitch)/8)**4)
             s.accent = float(mix)
-            if s.white is not None:
-                mix = mix * (~s.white[:, None])
-            s.pigment = s.pigment*(1-mix) + accent*mix
+            s.pigment = s.pigment.copy()
+            s.pigment[voiced] = s.pigment[voiced]*(1-mix) + accent*mix
 
 
 def compose(gestures, style=DEFAULT):

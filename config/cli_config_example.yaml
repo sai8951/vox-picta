@@ -1,0 +1,14 @@
+mode: mic          # mic, file
+record: null       # No time limit. Press Enter to finish, or set a limit in seconds.
+split: false       # Requires the separate Spleeter environment.
+debug_json: false  # true pairs a .json with the PNG, or specify a .json path.
+
+# Use absolute paths or paths relative to the working directory.
+input: web/assets/Happy_Birthday_Vox-Picta.m4a  # File mode only.
+output: outputs/birthday.png  # Repeats use birthday_001.png, birthday_002.png, ...
+
+# Painting style settings
+layout: field      # field, sweep, phrase, spiral, current
+palette: iwa       # iwa, hue, mineral
+layers: timbre     # timbre, articulation, glaze, impasto, reserve, balanced, recent
+whisper: cool      # cool, pure, pitch, or false to disable

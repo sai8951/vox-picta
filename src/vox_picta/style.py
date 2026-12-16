@@ -6,6 +6,31 @@ from typing import Literal
 
 VOICE_LAYERS = ("timbre", "articulation")
 
+# Fixed semitones from A3, body pigment, second pigment for bright notes.
+# Keep the two pigments together so a new stop cannot shift their pairing.
+_IWA_PITCHES, _IWA, _ACCENTS = zip(
+    (-22, ( 90,  27,  43), (196,  95,  53)),  # B1
+    (-15, (139,  47,  30), (223, 152,  61)),
+    ( -9, (189,  42,  65), (240, 165,  61)),  # C3
+    ( -6, (145,  23,  99), (238, 177,  76)),
+    ( -3, ( 68,  24, 123), (135, 187,  91)),
+    (  0, ( 28,  63, 164), (246, 187,  64)),  # A3 群青
+    (  2, (  6,  95, 136), (227, 122,  42)),
+    (  4, ( 10, 139, 177), (218,  78,  40)),  # C#4 浅葱
+    (  6, (  3, 110, 132), (235, 140,  42)),
+    (  8, (  0,  86,  87), (244, 175,  48)),  # F4 深碧
+    ( 10, (  1, 125,  86), (224,  94,  42)),  # G4 緑青
+    ( 12, ( 38, 105,  55), (187,  36,  61)),  # A4 松葉
+    ( 14, ( 47, 149,  79), (218,  55,  47)),
+    ( 16, (105, 166,  56), (232, 109,  47)),  # C#5 若葉
+    ( 18, (163, 154,  50), (186,  43,  75)),
+    ( 20, (202, 139,  46), (145,  47, 100)),  # F5 黄土
+    ( 23, (228, 102,  48), ( 91,  53, 136)),
+    ( 28, (202,  56,  41), ( 31,  81, 155)),
+    ( 34, (158,  32,  65), ( 12, 126, 139)),
+    ( 40, (110,  34,  85), ( 44, 168, 137)),  # C#7
+)
+
 
 @dataclass(frozen=True)
 class Style:
@@ -35,8 +60,7 @@ class Style:
     edge_bleed: float = .41
     scatter: float = .32
     accent_load: float = .98
-    accents: tuple = ((246, 178, 52), (88, 220, 44), (92, 227, 17), (247, 169, 23),
-                      (245, 160, 21), (222, 58, 45), (222, 39, 65), (156, 36, 102), (39, 82, 165))
+    accents: tuple = _ACCENTS
     wash: float = .28
     pigment_load: float = 1.25
     filaments: int = 31
@@ -68,9 +92,8 @@ class Style:
     raster_budget: float = 4.5
     # Semitones relative to A3. Unwrapped hue in degrees.
     pitches: tuple = (-22, -8, 0, 9, 18, 29, 40)
-    iwa_pitches: tuple = (-22, -8, -3, 0, 4, 9, 15, 25, 40)
-    iwa: tuple = ((151, 23, 42), (145, 16, 128), (74, 11, 121), (26, 65, 173),
-                  (0, 65, 81), (1, 97, 94), (0, 155, 110), (58, 175, 94), (211, 61, 36))
+    iwa_pitches: tuple = _IWA_PITCHES
+    iwa: tuple = _IWA
     hues: tuple = (351, 311, 246, 174, 139, 74, 30)
     minerals: tuple = ((154, 39, 59), (126, 45, 125), (45, 61, 161), (12, 123, 132),
                        (44, 145, 104), (199, 166, 58), (217, 95, 43))
