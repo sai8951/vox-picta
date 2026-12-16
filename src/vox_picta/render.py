@@ -217,9 +217,9 @@ def _spray(stroke, scale, style, accumulate):
         accumulate(origin, stroke.pigment[i], alpha, i)
 
 
-def render_image(strokes, style=DEFAULT):
+def render_image(strokes, style=DEFAULT, *, paper=None):
     if not strokes:
-        return Image.new("RGB", CANVAS_SIZE, PAPER_COLOR)
+        return paper if paper is not None else Image.new("RGB", CANVAS_SIZE, PAPER_COLOR)
     # Increasing coverage changes raster work, never the command widths or note count.
     strokes = sorted(strokes, key=lambda s: s.id)
     area = sum(s.area for s in strokes)
@@ -288,7 +288,8 @@ def render_image(strokes, style=DEFAULT):
         opacity = np.asarray(Image.fromarray(weight).resize(CANVAS_SIZE))
     else:
         opacity = weight
-    paper = _paper(np.random.default_rng(style.seed))
+    if paper is None:
+        paper = _paper(np.random.default_rng(style.seed))
     rng = np.random.default_rng(style.seed+1)
     for top in range(0, CANVAS_SIZE[1], PAPER_ROWS):
         band = opacity[top:top+PAPER_ROWS]

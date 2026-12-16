@@ -1,6 +1,8 @@
 mode: mic          # mic, file
 record: null       # No time limit. Press Enter to finish, or set a limit in seconds.
-split: false       # Requires the separate Spleeter environment.
+split:
+  vocal_split: false  # Separate vocals with the local Spleeter environment.
+  underpaint: false   # Also enables separation and paints the accompaniment beneath the vocals.
 debug_json: false  # true pairs a .json with the PNG, or specify a .json path.
 
 # Use absolute paths or paths relative to the working directory.

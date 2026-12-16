@@ -35,7 +35,8 @@ def test_config_direct_script_matches_flags(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("setting", [
     "palette: unknown", "palete: iwa", "record: true", "record: 2",
-    "split: 'false'", "layers: [", "output: false", "mode: invalid",
+    "split: 'false'", "split: false", "split: true", "split_underpaint: true",
+    "layers: [", "output: false", "mode: invalid",
 ])
 def test_invalid_config_is_a_usage_error(tmp_path, setting):
     config = tmp_path / "bad.yaml"

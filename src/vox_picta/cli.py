@@ -26,6 +26,14 @@ from .render import render_image
 def _config_args(path: Path) -> list[str]:
     """Use the same argparse choices and defaults for YAML and command-line runs."""
     cfg = load_config(path)
+    split = cfg.pop("split", {})
+    if not isinstance(split, dict):
+        raise ValueError("split must be a mapping with vocal_split and underpaint settings")
+    for key, value in split.items():
+        if key not in ("vocal_split", "underpaint"):
+            raise ValueError(f"unknown setting split.{key}")
+        if not isinstance(value, bool):
+            raise ValueError(f"split.{key} must be true or false")
     auto_trace = cfg.get("debug_json") is True
     if isinstance(cfg.get("debug_json"), bool):
         del cfg["debug_json"]
@@ -40,9 +48,6 @@ def _config_args(path: Path) -> list[str]:
         elif key == "record":
             if value is not None and type(value) is not int:
                 raise ValueError("record must be an integer number of seconds")
-        elif key == "split":
-            if not isinstance(value, bool):
-                raise ValueError("split must be true or false")
         elif key == "whisper":
             if value is not None and not isinstance(value, (bool, str)):
                 raise ValueError("whisper must be true, false or a whisper mode")
@@ -59,8 +64,10 @@ def _config_args(path: Path) -> list[str]:
         args.append("--until-enter" if cfg.get("record") is None else f"--record={cfg.record}")
     elif mode is None and cfg.get("record") is not None:
         args.append(f"--record={cfg.record}")
-    if cfg.get("split"):
+    if split.get("vocal_split"):
         args.append("--split")
+    if split.get("underpaint"):
+        args.append("--split-underpaint")
     if cfg.get("whisper") is True:
         args.append("--whisper")
     elif isinstance(cfg.get("whisper"), str):
@@ -99,6 +106,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     mic.add_argument("--until-enter", action="store_true", help="Record until Enter is pressed")
     parser.add_argument("--split", action="store_true",
                         help="Separate vocals with local Spleeter 2stems before analysis (experimental)")
+    parser.add_argument("--split-underpaint", action="store_true",
+                        help="Separate vocals and paint the accompaniment underneath (experimental)")
     parser.add_argument("--debug-json", type=Path)
     parser.add_argument("--layout", choices=("sweep", "phrase", "field", "spiral", "current"), default=Style.layout)
     parser.add_argument("--palette", choices=("iwa", "hue", "mineral"), default=Style.palette)
@@ -136,9 +145,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.debug_json:
             args.debug_json.parent.mkdir(parents=True, exist_ok=True)
         blocks = _record(args.record) if recording else file_blocks(args.input)
-        if args.split:
+        ground = None
+        separation = None
+        if args.split_underpaint or args.split:
             from .separation import vocal_blocks
-            blocks = vocal_blocks(blocks, microphone=recording)
+            separation = "spleeter:2stems"
+            if args.split_underpaint:
+                from .underpainting import Underpainting
+                ground = Underpainting()
+                blocks = vocal_blocks(blocks, microphone=recording, accompaniment=ground.push)
+            else:
+                blocks = vocal_blocks(blocks, microphone=recording)
         session = None
         for rate, block in blocks:
             if session is None:
@@ -150,12 +167,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         strokes = composition.strokes
         print("🎨 Rendering...", flush=True)
         start = perf_counter()
-        with save_painting(render_image(strokes, style), args.output, args.debug_json) as (saved, output):
+        paper = ground.paper(strokes, style.seed) if ground is not None else None
+        painting = render_image(strokes, style, paper=paper)
+        with save_painting(painting, args.output, args.debug_json) as (saved, output):
             session.timings["render_png"] = perf_counter()-start
             print(f"🎊 Successfully Saved {saved} 🥳🎉")
             if output:
                 output.writelines(trace_parts(features, composition, session.timings, style,
-                                              separation="spleeter:2stems" if args.split else None))
+                                              separation=separation, underpaint=args.split_underpaint))
                 print(f"Saved {output.name}")
     except (ValueError, OSError) as error:
         parser.exit(1, f"vox-picta: {error}\n")
@@ -163,7 +182,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.exit(130, "vox-picta: cancelled\n")
 
     if not strokes:
-        print("No voiced frames detected. Saved a blank canvas.", file=sys.stderr)
+        result = "the accompaniment wash" if paper is not None else "a blank canvas"
+        print(f"No voiced frames detected. Saved {result}.", file=sys.stderr)
     return 0
 
 

@@ -221,7 +221,33 @@ conda run -n voxpicta vox-picta --whisper --split "$take" outputs/vocals-whisper
 
 The switches are independent. `--split` changes the signal that enters analysis. `--whisper` changes how the engine listens and paints. It cannot restore breath that separation has already removed.
 
-The worker processes overlapping 44.1 kHz stereo windows and crossfades their vocal estimates before feeding mono blocks to the shared analyzer. With `--record` and `--split` together, the CLI stores the recording in a temporary file and starts separation after capture ends. Allow disk space for the recording.
+The worker processes overlapping 44.1 kHz stereo windows and crossfades their vocal estimates before feeding mono blocks to the shared analyzer. When recording with either separation mode, the CLI stores the recording in a temporary file and starts separation after capture ends. Allow disk space for the recording.
+
+#### Paint the accompaniment beneath the voice
+
+After setting up Spleeter, try a recording with a backing track. Run both commands with the same input and painting settings to compare the voice alone with the voice over an accompaniment wash.
+
+```bash
+take="recordings/song.wav"
+vox-picta --whisper --split "$take" outputs/voice.png
+vox-picta --whisper --split-underpaint "$take" outputs/underpainting.png
+```
+
+For YAML runs, edit the `split` section in `config/cli_config.yaml`. Both options default to `false` for the full mix. To paint the voice over an accompaniment wash, use the following settings.
+
+```yaml
+split:
+  vocal_split: true
+  underpaint: true
+```
+
+Set `underpaint: false` to paint the extracted vocals alone. Setting `underpaint: true` automatically enables separation even if `vocal_split` is false. Both modes require the local Spleeter environment.
+
+The worker returns both stems from one pass and crossfades them on the same clock. Each 1.5-second interval of accompaniment contributes a translucent wash near the average position of the vocal brush during that interval. Bass adds indigo, mids add celadon, and treble adds ochre. Louder passages spread more pigment. During instrumental breaks, the wash moves across the paper. Very quiet stretches can leave the paper untouched.
+
+A thin outer wash spreads from each pigment pool into the surrounding paper. Where a vocal stroke and the ground share a similar hue, the ground becomes less saturated and more transparent near the stroke. The pigment centers and vocal brush commands stay in place.
+
+Only the vocal stem drives the brush. A recording with no detected voice can still produce a wash. Separation artifacts can tint the ground, even in an unaccompanied performance. The CLI saves no separate audio tracks.
 
 #### Measured cost of a five-minute painting
 
