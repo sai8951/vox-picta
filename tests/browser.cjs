@@ -195,6 +195,17 @@ async function main() {
     await title.fill("夕暮れのアリア");
     await title.blur();
     await page.locator(".wordmark").screenshot({path:path.join(folder,"wordmark-desktop.png")});
+    for (const lang of ["en","ja"]) {
+      await page.click("[data-language="+lang+"]");
+      for (const width of [900,1280,1440]) {
+        await page.setViewportSize({width,height:900});
+        await page.waitForFunction(() => {
+          const top = selector => document.querySelector(selector).getBoundingClientRect().top;
+          return Math.abs(top(".recording-guide")-top(".site-share")) < 1;
+        },null,{timeout:2000});
+      }
+    }
+    await page.locator(".studio").screenshot({path:path.join(folder,"dividers-desktop.png")});
     await page.locator(".gallery").screenshot({path:path.join(folder,"caption-desktop.png")});
     await checkOriginal("夕暮れのアリア.png", published.png);
     await page.setViewportSize({width:390,height:844});
