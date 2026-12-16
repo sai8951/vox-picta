@@ -2,6 +2,7 @@
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryFile
 
@@ -14,6 +15,61 @@ RATE = 44100
 # Keep the padded STFT inside one 512-frame inference, with shared context.
 WINDOW = 480 * 1024
 OVERLAP = 64 * 1024
+
+DEFAULT_MODELS = Path(__file__).resolve().parents[2] / "pretrained_models"
+_SETUP = (
+    "Create the worker environment with 'conda create -n vox-spleeter "
+    "--override-channels -c conda-forge python=3.8.20 pip', then run the pip install "
+    "command in TECHNICAL.md under 'Set up the separation worker'."
+)
+
+
+def _worker_python():
+    python = os.getenv("VOX_SPLEETER_PYTHON")
+    if python is None:
+        # Query the activated prefix with our known interpreter. A bare
+        # 'python' can still resolve to a different environment earlier on PATH.
+        try:
+            result = subprocess.run(
+                [os.getenv("CONDA_EXE") or "conda", "run", "-n", "vox-spleeter",
+                 sys.executable, "-I", "-S", "-c", "import os; print(os.environ['CONDA_PREFIX'])"],
+                env=dict(os.environ, CONDA_OFFLINE="true"), capture_output=True,
+                text=True, check=True, timeout=30,
+            )
+        except FileNotFoundError as error:
+            raise AudioError("Conda not found. Run 'conda activate voxpicta' in a Conda terminal or set "
+                             "VOX_SPLEETER_PYTHON to an absolute interpreter path.") from error
+        except (OSError, subprocess.SubprocessError) as error:
+            raise AudioError(
+                "Cannot locate 'vox-spleeter' through Conda. Run 'conda env list' to check.\n"
+                f"If 'vox-spleeter' is missing, follow these steps. {_SETUP}"
+            ) from error
+        prefix = Path(result.stdout.strip())
+        python = prefix / ("python.exe" if os.name == "nt" else "bin/python")
+        if not prefix.is_absolute() or not python.is_file() or not os.access(python, os.X_OK):
+            raise AudioError(f"No executable Python in Conda environment 'vox-spleeter' at {prefix}. {_SETUP}")
+        return str(python)
+    path = Path(python)
+    if not path.is_absolute() or not path.is_file() or not os.access(path, os.X_OK):
+        raise AudioError(f"Invalid Spleeter interpreter {python!r}. Set VOX_SPLEETER_PYTHON "
+                         "to an absolute executable path or unset it to use 'vox-spleeter'.")
+    return str(path)
+
+
+def _worker_models():
+    override = os.getenv("VOX_SPLEETER_MODELS")
+    if override == "":
+        raise AudioError("Unset VOX_SPLEETER_MODELS or set it to the parent directory of 2stems.")
+    models = DEFAULT_MODELS if override is None else Path(override).resolve()
+    required = ("checkpoint", "model.index", "model.data-00000-of-00001")
+    missing = [name for name in required if not (models / "2stems" / name).is_file()]
+    if missing:
+        raise AudioError(
+            f"Missing Spleeter files in {models / '2stems'}: {', '.join(missing)}. "
+            "Follow 'Install the model once' in TECHNICAL.md or set VOX_SPLEETER_MODELS "
+            "to the parent directory of an existing 2stems model."
+        )
+    return models
 
 
 def _stereo(blocks):
@@ -78,13 +134,11 @@ def _windows(blocks, predict):
 
 def vocal_blocks(blocks, *, microphone=False, accompaniment=None):
     """Use local weights only. No shell, downloads, input paths or saved stems."""
-    python = os.getenv("VOX_SPLEETER_PYTHON")
-    if not python or not Path(python).is_absolute() or not Path(python).is_file():
-        raise AudioError("Set VOX_SPLEETER_PYTHON to the absolute path of a Spleeter Python interpreter.")
-    models = Path(os.getenv("VOX_SPLEETER_MODELS", "pretrained_models")).resolve()
-    required = ("checkpoint", "model.index", "model.data-00000-of-00001")
-    if not all((models / "2stems" / name).is_file() for name in required):
-        raise AudioError("Set VOX_SPLEETER_MODELS to the directory containing the local 2stems model.")
+    try:
+        python = _worker_python()
+        models = _worker_models()
+    except AudioError as error:
+        raise AudioError(f"Could not start Spleeter.\n{error}") from error
     env = dict(os.environ, MODEL_PATH=str(models), TF_CPP_MIN_LOG_LEVEL="2",
                TF_NUM_INTRAOP_THREADS="4", TF_NUM_INTEROP_THREADS="1")
     command = [python, "-I", str(Path(__file__).with_name("_spleeter.py")), str(WINDOW)]
@@ -92,7 +146,15 @@ def vocal_blocks(blocks, *, microphone=False, accompaniment=None):
     if accompaniment is not None:
         command.append("--accompaniment")
         channels = 2
-    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env) as worker:
+    try:
+        worker = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env)
+    except OSError as error:
+        raise AudioError(
+            f"Could not start Spleeter with {python}. {error}\n"
+            "Check the executable and its permissions. If VOX_SPLEETER_PYTHON is set, "
+            "correct it or unset it to use 'vox-spleeter'."
+        ) from error
+    with worker:
         def predict(stereo):
             worker.stdin.write(stereo.tobytes())
             worker.stdin.flush()
@@ -103,6 +165,18 @@ def vocal_blocks(blocks, *, microphone=False, accompaniment=None):
             return np.frombuffer(raw, dtype="<f4").reshape(WINDOW, channels).copy()
 
         try:
+            # Confirm dependencies imported before consuming a live recording.
+            if worker.stdout.read(1) != b"1":
+                hint = (
+                    "Run 'unset VOX_SPLEETER_PYTHON' to use the 'vox-spleeter' environment.\n"
+                    if "VOX_SPLEETER_PYTHON" in os.environ else ""
+                )
+                raise AudioError(
+                    f"Could not start Spleeter with {python}.\n"
+                    f"{hint}Check the worker's Python and package versions.\n"
+                    "Follow 'Set up the separation worker' in TECHNICAL.md to repair the "
+                    "worker environment. Keep 'voxpicta' active when running the CLI."
+                )
             source = _capture(blocks) if microphone else blocks
             for stems in _windows(_stereo(source), predict):
                 # Bound the downstream sinc resampler's interpolation workspace.

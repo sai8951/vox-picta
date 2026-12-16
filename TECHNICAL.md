@@ -189,10 +189,21 @@ The original solo recording produced 23 marks. Separation can also take away bre
 
 #### Set up the separation worker
 
+**Always run the CLI from `voxpicta`, even when separation is enabled.** After the one-time environment and model setup below, run these commands from the repository root.
+
+```bash
+conda activate voxpicta
+python src/vox_picta/cli.py --config config/cli_config.yaml
+```
+
+Vox Picta uses Python 3.13 and NumPy 2.x for analysis and painting. The tested Spleeter 2.3.2 setup uses Python 3.8, NumPy 1.22.4 and older versions of TensorFlow and Numba. The two sets of dependencies are incompatible. The CLI starts a separate process using the Python interpreter in `vox-spleeter` and reads the separated audio back into `voxpicta`. Your terminal stays in `voxpicta` throughout.
+
+The CLI looks up the `vox-spleeter` Conda environment and checks the local model only when `split.vocal_split` or `split.underpaint` is enabled, or when you pass `--split` or `--split-underpaint`. Ordinary runs skip both checks. The CLI never installs dependencies or downloads weights.
+
 <details>
 <summary>Create the isolated Spleeter environment</summary>
 
-Complete the main setup first. Spleeter runs in a separate process with its own Python interpreter. These commands target the legacy versions used for the experiment. Keep them isolated from the Python 3.13 environment. Availability of older packages depends on your platform.
+Complete the main setup first. Availability of older packages depends on your platform.
 
 ```sh
 conda create -n vox-spleeter --override-channels -c conda-forge python=3.8.20 pip
@@ -201,33 +212,31 @@ conda run -n vox-spleeter python -m pip install \
   "numpy==1.22.4" "numba==0.55.2" "protobuf==3.20.3"
 ```
 
-Run these exports in each new terminal from the repository root. `VOX_SPLEETER_PYTHON` must be the absolute path to a trusted interpreter. `VOX_SPLEETER_MODELS` points to the **parent** of `2stems/`. The last command checks that the required Spleeter API is available.
+Check that the worker can import the required Spleeter API.
 
 ```sh
-export VOX_SPLEETER_PYTHON="$(conda run -n vox-spleeter python -c 'import sys; print(sys.executable)')"
-export VOX_SPLEETER_MODELS="$PWD/pretrained_models"
-"$VOX_SPLEETER_PYTHON" -I -c 'from spleeter.audio import STFTBackend; from spleeter.separator import Separator; print(STFTBackend.LIBROSA)'
+conda run -n vox-spleeter python -I -c 'from spleeter.audio import STFTBackend; from spleeter.separator import Separator; print(STFTBackend.LIBROSA)'
 ```
 
 </details>
 
 #### Install the model once
 
-**The pretrained weights are not bundled with Vox Picta.** The CLI checks for local files and stops if they are missing. If you already have the `2stems` model, set `VOX_SPLEETER_MODELS` to its parent directory and skip this step.
+**The pretrained weights are not bundled with Vox Picta.** If you already have the model, copy its `2stems` directory into `pretrained_models/` at the repository root. The CLI locates this directory from the installed source file, independent of the working directory.
 
 <details>
 <summary>First installation — download, verify, and unpack the model</summary>
 
-Run this from the same terminal. It downloads the two-stem archive from [Spleeter’s official model release](https://github.com/deezer/spleeter/releases/tag/v1.4.0), checks its SHA-256 against the release manifest, and unpacks it locally.
+Run this manual setup command from the repository root. It downloads the two-stem archive from [Spleeter’s official model release](https://github.com/deezer/spleeter/releases/tag/v1.4.0), checks its SHA-256 against the release manifest, and unpacks it locally.
 
 ```sh
 conda run --no-capture-output -n voxpicta python - <<'PY'
-import hashlib, json, os, shutil, tarfile, tempfile
+import hashlib, json, shutil, tarfile, tempfile
 from pathlib import Path
 from urllib.request import urlopen
 
 release = "https://github.com/deezer/spleeter/releases/download/v1.4.0/"
-target = Path(os.environ["VOX_SPLEETER_MODELS"]) / "2stems"
+target = Path("pretrained_models/2stems")
 with urlopen(release + "checksum.json") as manifest:
     expected = json.load(manifest)["2stems"]
 with tempfile.TemporaryFile() as archive:
@@ -245,7 +254,17 @@ PY
 
 </details>
 
-Check that `2stems/` directly contains `checkpoint`, `model.index`, and `model.data-00000-of-00001`. Once installed, separation runs locally without uploading your recording or saving separate audio tracks.
+Check that `pretrained_models/2stems/` directly contains `checkpoint`, `model.index`, and `model.data-00000-of-00001`. Once installed, separation runs locally without uploading your recording or saving separate audio tracks.
+
+**Optional overrides.** If set, `VOX_SPLEETER_PYTHON` selects an absolute path to a trusted Python executable and bypasses Conda discovery. `VOX_SPLEETER_MODELS` selects the parent of `2stems/`. Each setting overrides only its own default. If an override is invalid, correct it or unset it to restore automatic lookup.
+
+#### If Spleeter fails to start
+
+The CLI reports the problem in the terminal and exits before microphone recording begins.
+
+- If Conda cannot find `vox-spleeter`, run `conda env list`. If the environment is missing, [create the separation worker](#set-up-the-separation-worker).
+- If a Python import fails, check the interpreter path printed in the terminal. In Bash or Zsh, run `unset VOX_SPLEETER_PYTHON` to clear a stale override. Check the package versions in `vox-spleeter` against the setup commands above.
+- If model files are missing, [install the model](#install-the-model-once) or correct the path to its parent directory.
 
 Spleeter is released under the [MIT License](https://github.com/deezer/spleeter/blob/master/LICENSE). The authors describe the code and pretrained weights as MIT-licensed in the [Distribution section of their paper](https://joss.theoj.org/papers/10.21105/joss.02154.pdf#page=3). Rights to the music and recordings remain separate.
 
@@ -266,7 +285,11 @@ split:
   underpaint: false
 ```
 
-[Run the YAML command](#start-the-cli) once per row, changing the two settings under `split`. The CLI numbers the output files automatically.
+Run the same command once per row, changing only the two settings under `split`. The CLI numbers the output files automatically.
+
+```bash
+python src/vox_picta/cli.py --config config/cli_config.yaml
+```
 
 | Painting | `vocal_split` | `underpaint` |
 | --- | --- | --- |

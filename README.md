@@ -286,6 +286,7 @@ Wanna go beyond the browser? Explore the engine, run Vox Picta locally, and unlo
 
 - Run the CLI [from a YAML file](TECHNICAL.md#run-from-a-yaml-file) to reuse your settings or [with command-line arguments](TECHNICAL.md#run-with-command-line-arguments) for a single run.
 - Both methods support the same [audio and video file formats](TECHNICAL.md#supported-input-file-extensions), live singing through your microphone, and [optional vocal separation](TECHNICAL.md#optional-vocal-source-separation).
+- Keep `voxpicta` active for every run. The CLI calls [`vox-spleeter`](TECHNICAL.md#set-up-the-separation-worker) automatically when needed so Spleeter’s older Python and NumPy dependencies stay isolated.
 
 ---
 
