@@ -52,7 +52,19 @@ No installation required. Open the browser app on your computer or smartphone.
 - 🎵 Choose an existing audio recording.
 - 🎬 Import a singing video.
 - 🎨 Watch your voice become a painting.
-- 🖼️ Give your painting a title and save it as a 1600 × 900 PNG.
+- 🖼️ Edit the title under your painting. **Save PNG** keeps the original 1600 × 900 artwork.
+- 📤 **Share** adds a white strip below the painting with its current title and the Vox Picta URL. Check the title before sharing, especially if it came from a filename.
+
+Open **Share** and choose **Share your artwork** to send the titled PNG.
+
+| Action | What happens |
+| --- | --- |
+| **Share via app** | On supported devices, choose an app from the system share menu to send the titled PNG and site link. This is a good first choice on phones. |
+| **Share on X** | On a computer, the app copies the titled PNG. Paste it into the X draft with ⌘V or Ctrl+V. On a phone, the app starts a PNG download before opening X. Select the saved image to attach it. The draft starts with the site URL and `#vox_picta` on the next line. |
+| **Instagram** | Downloads the titled PNG and offers a link to Instagram. Select the saved image when creating your post. |
+| **Copy image** or **Save image** | Copies or downloads the titled PNG so you can attach it yourself. |
+
+Under **Share Vox Picta**, choose **X**, **Facebook**, **LINE**, or **Copy site URL** to invite someone to try the app. X includes `#vox_picta` below the public site URL. The link contains neither your painting nor its title.
 
 The interface is available in English and Japanese.
 
@@ -70,7 +82,7 @@ Audio processing and image generation take place locally on your device.
 - No server-side storage of your recordings.
 - No account required.
 - Microphone recordings are processed temporarily in memory.
-- Only the generated artwork is downloaded.
+- Both PNGs are created locally. Vox Picta never uploads your painting. You choose whether to share the image or just the public site link.
 
 <p align="right"><a href="#top">↑ Back to Top</a></p>
 
@@ -334,6 +346,7 @@ The browser and the [example YAML](config/cli_config_example.yaml) both use `tim
 | 2026-12-16 | Added microphone start and stop messages to the CLI and separate error messages for rendering, PNG saving, and JSON trace saving |
 | 2026-12-16 | Expanded `hue` and `mineral` from 7 to 17 reference colors each, concentrating color changes between C3 and F5 while preserving absolute pitch mapping |
 | 2026-12-16 | Added a [guide to all 19 painting style options](TECHNICAL.md#painting-style-settings) and navigation links in both guides |
+| 2026-12-16 | Separated artwork sharing from site links for X, Facebook, and LINE in the browser share menu |
 
 The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
 

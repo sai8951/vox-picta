@@ -16,7 +16,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_FILES = (
     "index.html", "libraries.html", "style.css", "app.js", "engine.js", "art-worker.js",
-    "i18n.js", "audio.js", "capture.js", "microphone.js", "silence.js",
+    "i18n.js", "audio.js", "capture.js", "microphone.js", "silence.js", "share.js",
     "assets/Happy_Birthday_Vox-Picta.m4a", "assets/Happy_Birthday_Vox-Picta.png",
     "assets/vox-picta-favicon.ico", "assets/vox-picta-favicon.svg",
 )
