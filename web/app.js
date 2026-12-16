@@ -24,6 +24,18 @@ const details = document.querySelector("#art-details");
 const sampleSource = document.querySelector("#sample-source");
 const updateShare = setupSharing(art);
 
+// Only move the site links. The guide can shift as instructions or status text wrap.
+const guide = document.querySelector(".recording-guide");
+const hint = document.querySelector(".gallery .save-hint");
+const siteShare = document.querySelector(".site-share");
+const alignDividers = new ResizeObserver(() => {
+  const gap = guide.getBoundingClientRect().top - hint.getBoundingClientRect().bottom;
+  siteShare.style.setProperty("--guide-gap", gap + "px");
+});
+for (const block of document.querySelectorAll(".intro, .gallery-heading, .art-frame, .art-caption, .gallery .save-hint")) {
+  alignDividers.observe(block);
+}
+
 let stoppedAt;
 let imageUrl;
 let statusKey;

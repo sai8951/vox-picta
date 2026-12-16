@@ -426,6 +426,9 @@ img[data-named-save]:focus-visible { outline: 2px solid var(--pine); outline-off
   text-align: center;
   font-size: 13px;
 }
+@media (min-width: 861px) {
+  .site-share { margin-top: max(24px, var(--guide-gap, 76px)); }
+}
 .site-share h3 { margin: 0; font: 16px/1.6 var(--serif); }
 .site-links {
   display: flex;
