@@ -161,6 +161,7 @@ def test_microphone_samples_use_the_same_pipeline(
     from_mic = tmp_path / "from-mic.png"
 
     assert main([str(source), str(from_file)]) == 0
+    assert "REC" not in capsys.readouterr().out
     assert main(["--record", "1", str(from_mic)]) == 0
     assert from_file.read_bytes() == from_mic.read_bytes()
     config = tmp_path / "mic.yaml"
@@ -170,6 +171,8 @@ def test_microphone_samples_use_the_same_pipeline(
     for name in ("mic.png", "mic_001.png", "mic_002.png", "mic_003.png"):
         assert main(["--config", str(config)]) == 0
         assert capsys.readouterr().out.splitlines() == [
+            "🔴 REC",
+            "⏹️ REC STOP",
             "🎨 Rendering...",
             f"🎊 Successfully Saved {output.with_name(name)} 🥳🎉",
         ]
@@ -177,7 +180,7 @@ def test_microphone_samples_use_the_same_pipeline(
 
 
 @pytest.mark.parametrize("duration", ["null", "30"])
-def test_enter_finishes_recording_and_saves(tmp_path, monkeypatch, duration):
+def test_enter_finishes_recording_and_saves(tmp_path, monkeypatch, duration, capsys):
     import os
     pty = pytest.importorskip("pty")
     master, slave = pty.openpty()
@@ -196,6 +199,9 @@ def test_enter_finishes_recording_and_saves(tmp_path, monkeypatch, duration):
         monkeypatch.setattr(sys, "stdin", stdin)
         monkeypatch.setattr("vox_picta.cli.microphone_blocks", capture)
         assert main(["--config", str(config)]) == 0
+        assert capsys.readouterr().out.splitlines() == [
+            "🔴 REC", "⏹️ REC STOP", "🎨 Rendering...", f"🎊 Successfully Saved {output} 🥳🎉",
+        ]
         assert output.is_file()
 
 
@@ -207,5 +213,46 @@ def test_recording_without_optional_dependency_fails_cleanly(
 
     with pytest.raises(SystemExit, match="1"):
         main(["--record", "1", str(destination)])
-    assert "requires python-sounddevice" in capsys.readouterr().err
+    messages = capsys.readouterr()
+    assert "requires python-sounddevice" in messages.err
+    assert "REC" not in messages.out
     assert not destination.exists()
+
+
+@pytest.mark.parametrize("operation, message", [
+    ("render_image", "Rendering failed"),
+    ("save_painting", "PNG save failed"),
+])
+def test_painting_failure(tmp_path, monkeypatch, capsys, operation, message):
+    def fail(*args, **kwargs):
+        raise RuntimeError("test error")
+
+    source = tmp_path / "source.wav"
+    sf.write(source, np.zeros(4096), SAMPLE_RATE)
+    monkeypatch.setattr(f"vox_picta.cli.{operation}", fail)
+    with pytest.raises(SystemExit) as exc:
+        main([str(source), str(tmp_path / "test.png")])
+    assert exc.value.code == 1
+    messages = capsys.readouterr()
+    assert messages.out.strip() == "🎨 Rendering..."
+    assert messages.err.strip() == f"❌ {message} 😭: test error"
+
+
+def test_trace_failure_keeps_saved_png(tmp_path, monkeypatch, capsys):
+    def fail(*args, **kwargs):
+        raise OSError("disk full")
+
+    source = tmp_path / "source.wav"
+    output = tmp_path / "painting.png"
+    sf.write(source, np.zeros(4096), SAMPLE_RATE)
+    monkeypatch.setattr("vox_picta.cli.trace_parts", fail)
+    with pytest.raises(SystemExit) as exc:
+        main([str(source), str(output), "--debug-json", str(tmp_path / "trace.json")])
+    assert exc.value.code == 1
+    messages = capsys.readouterr()
+    assert messages.out.splitlines() == [
+        "🎨 Rendering...", f"🎊 Successfully Saved {output} 🥳🎉",
+    ]
+    assert messages.err.strip() == "❌ JSON save failed 😭: disk full"
+    with Image.open(output) as image:
+        image.verify()

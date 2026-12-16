@@ -83,15 +83,21 @@ def _record(seconds: int | None):
     interactive = sys.stdin is not None and sys.stdin.isatty()
     if seconds is None and not interactive:
         raise AudioError("Recording without a time limit requires a terminal. Set record to a duration in seconds.")
-    limit = "without a time limit" if seconds is None else f"for up to {seconds} s"
-    prompt = " Press Enter to finish and save." if interactive else ""
-    print(f"Recording {limit}.{prompt}", file=sys.stderr, flush=True)
+    started = False
     for block in microphone_blocks(seconds):
+        if not started:
+            started = True
+            if interactive:
+                limit = f" (up to {seconds} s)" if seconds is not None else ""
+                print(f"Press Enter to finish and save{limit}.", file=sys.stderr, flush=True)
+            print("🔴 REC", flush=True)
         yield block
         # A terminal in line mode becomes readable when Enter is pressed.
         if interactive and select.select([sys.stdin], [], [], 0)[0]:
             sys.stdin.readline()
             break
+    if started:
+        print("⏹️ REC STOP", flush=True)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -139,6 +145,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.output.suffix.lower() != ".png":
         parser.error("the output path must end in .png")
 
+    failure = None
     try:
         # Detect invalid output directories before opening the microphone.
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -167,17 +174,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         strokes = composition.strokes
         print("🎨 Rendering...", flush=True)
         start = perf_counter()
+        failure = "❌ Rendering failed 😭"
         paper = ground.paper(strokes, style.seed) if ground is not None else None
         painting = render_image(strokes, style, paper=paper)
+        failure = "❌ PNG save failed 😭"
         with save_painting(painting, args.output, args.debug_json) as (saved, output):
             session.timings["render_png"] = perf_counter()-start
             print(f"🎊 Successfully Saved {saved} 🥳🎉")
             if output:
+                failure = "❌ JSON save failed 😭"
                 output.writelines(trace_parts(features, composition, session.timings, style,
                                               separation=separation, underpaint=args.split_underpaint))
-                print(f"Saved {output.name}")
-    except (ValueError, OSError) as error:
-        parser.exit(1, f"vox-picta: {error}\n")
+        if output:
+            print(f"Saved {output.name}")
+    except Exception as error:
+        if failure is None and not isinstance(error, (ValueError, OSError)):
+            raise
+        parser.exit(1, f"{failure or 'vox-picta'}: {str(error) or type(error).__name__}\n")
     except KeyboardInterrupt:
         parser.exit(130, "vox-picta: cancelled\n")
 

@@ -149,7 +149,7 @@ Imagine a low note that rises quickly, holds steady, then trembles just before i
 | Vibrato | A ripple across the path of the brush, following the depth and pace of the voice |
 | Staccato | Short strokes that approach individual dots, spaced by the pauses between notes |
 | A rough, explosive shout | A burst of pigment, or droplets along the part of a stroke where the voice turns rough |
-| A clear tone turning breathy | Dense, opaque pigment (*impasto*) thinning into a wash that reveals the layers beneath |
+| A clear tone turning breathy | Dense, opaque pigment thins into a wash that reveals the layers beneath |
 | A whisper without pitch | White pigment edged with a pale blue-gray bleed on warm paper |
 
 A dot, a sweep, and a splash are all ways of making **one mark for one vocal event**. The droplets belong to the gesture that threw them. A pause can leave room for the paper to show through.
@@ -284,8 +284,12 @@ Wanna go beyond the browser? Explore the engine, run Vox Picta locally, and unlo
 
 **[Explore the technical documentation →](TECHNICAL.md)**
 
+The browser and the [example YAML](config/cli_config_example.yaml) both use `timbre` layering. As your voice changes, the brush moves between thick pigment and translucent washes.
+
 - Run the CLI [from a YAML file](TECHNICAL.md#run-from-a-yaml-file) to reuse your settings or [with command-line arguments](TECHNICAL.md#run-with-command-line-arguments) for a single run.
 - Both methods support the same [audio and video file formats](TECHNICAL.md#supported-input-file-extensions), live singing through your microphone, and [optional vocal separation](TECHNICAL.md#optional-vocal-source-separation).
+- When recording in the terminal, start singing when you see **🔴 REC**. Press **Enter** to stop. After **⏹️ REC STOP**, the CLI renders your painting and prints the saved PNG path.
+- Keep `voxpicta` active for every run. The CLI calls [`vox-spleeter`](TECHNICAL.md#set-up-the-separation-worker) automatically when needed so Spleeter’s older Python and NumPy dependencies stay isolated.
 
 ---
 
@@ -306,6 +310,8 @@ Wanna go beyond the browser? Explore the engine, run Vox Picta locally, and unlo
 | 2026-12-16 | Added reusable YAML settings, microphone recording until Enter is pressed, and automatic file numbering to the local CLI |
 | 2026-12-16 | Introduced experimental underpainting in the local CLI, turning separated accompaniment into translucent washes beneath the singer’s brushstrokes |
 | 2026-12-16 | Illustrated the three painting modes with [the same performance of *Happy Birthday*](TECHNICAL.md#happy-birthday-three-ways) in the new technical guide |
+| 2026-12-16 | Added automatic detection of the local Spleeter environment and model, with setup guidance before recording if either is missing |
+| 2026-12-16 | Added microphone start and stop messages to the CLI and separate error messages for rendering, PNG saving, and JSON trace saving |
 
 The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
 
