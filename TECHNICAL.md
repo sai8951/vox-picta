@@ -137,9 +137,18 @@ Grant microphone access if prompted. The CLI normally analyzes blocks as you rec
 
 **Local CLI only · Experimental · Off by default.** The `--split` option uses [Deezer’s Spleeter](https://github.com/deezer/spleeter) to estimate a vocal track before painting. Separation is unavailable in both the hosted app and locally served browser builds.
 
-A painting of the **full mix** can hold the sound of a room, a chord swelling under a vowel, or the pulse of the accompaniment. A painting of the **extracted voice** can bring the singer’s phrasing back into focus when instruments are loud. Separation can also take away breath, rasp, or the fragile end of a note. Both paintings are interpretations of the same performance.
+#### Happy Birthday, three ways
 
-In one experiment, adding synthetic chords and percussion about 6 dB louder than the *Happy Birthday* vocal changed the painting from 23 marks to 47. Separating the voice yielded 28. In a separate test, a soft, breathy synthetic voice left 11 marks before separation and none afterward. A detail the model filters out may be the very thing you want to paint.
+[🎧 Listen with accompaniment (WAV, 23 s)](docs/audio/happy-birthday-mix.wav) · [🎙️ Listen to the original solo vocal (M4A)](web/assets/Happy_Birthday_Vox-Picta.m4a)
+
+We mixed the creator’s *Happy Birthday* vocal with chords and percussion synthesized locally from sine waves and noise. The backing track was about 6 dB louder than the voice. All three paintings use the same mix and `--whisper` settings. Select a painting to open the full-size PNG.
+
+| Full mix | Vocals only | Vocals over accompaniment |
+| :---: | :---: | :---: |
+| [![Red arcs and blue splashes spread across the paper.](docs/images/happy-birthday-mix.png)](docs/images/happy-birthday-mix.png) | [![Gold, green and blue strokes cross the warm paper.](docs/images/happy-birthday-vocals.png)](docs/images/happy-birthday-vocals.png) | [![The same strokes float over pale ochre, green and indigo washes.](docs/images/happy-birthday-underpainting.png)](docs/images/happy-birthday-underpainting.png) |
+| *Voice and instruments together produce 47 marks.* | *Spleeter isolates the voice, leaving 28 marks.* | *The same 28 marks sit over a wash painted by the backing track.* |
+
+The original solo recording produced 23 marks. Separation can also take away breath, rasp, or the fragile end of a note. In a separate test, a soft, breathy synthetic voice left 11 marks before separation and none afterward.
 
 #### Set up the separation worker
 
@@ -203,20 +212,15 @@ Check that `2stems/` directly contains `checkpoint`, `model.index`, and `model.d
 
 Spleeter is released under the [MIT License](https://github.com/deezer/spleeter/blob/master/LICENSE). The authors describe the code and pretrained weights as MIT-licensed in the [Distribution section of their paper](https://joss.theoj.org/papers/10.21105/joss.02154.pdf#page=3). Rights to the music and recordings remain separate.
 
-#### Paint the same performance both ways
+#### Reproduce the three paintings
 
-The included sample is unaccompanied. Try these pairs again with a backing track by changing `take` and choosing fresh output names.
+After setting up Spleeter, run these commands from the repository root with the `voxpicta` environment active. Change `take` to try your own recording.
 
 ```sh
-take="web/assets/Happy_Birthday_Vox-Picta.m4a"
-
-# Full mix, then extracted vocals
-conda run -n voxpicta vox-picta "$take" outputs/mix.png
-conda run -n voxpicta vox-picta --split "$take" outputs/vocals.png
-
-# The same comparison with the browser's whisper and layering settings
-conda run -n voxpicta vox-picta --whisper "$take" outputs/mix-whisper.png
-conda run -n voxpicta vox-picta --whisper --split "$take" outputs/vocals-whisper.png
+take="docs/audio/happy-birthday-mix.wav"
+vox-picta --whisper "$take" outputs/mix.png
+vox-picta --whisper --split "$take" outputs/vocals.png
+vox-picta --whisper --split-underpaint "$take" outputs/underpainting.png
 ```
 
 The switches are independent. `--split` changes the signal that enters analysis. `--whisper` changes how the engine listens and paints. It cannot restore breath that separation has already removed.
@@ -224,14 +228,6 @@ The switches are independent. `--split` changes the signal that enters analysis.
 The worker processes overlapping 44.1 kHz stereo windows and crossfades their vocal estimates before feeding mono blocks to the shared analyzer. When recording with either separation mode, the CLI stores the recording in a temporary file and starts separation after capture ends. Allow disk space for the recording.
 
 #### Paint the accompaniment beneath the voice
-
-After setting up Spleeter, try a recording with a backing track. Run both commands with the same input and painting settings to compare the voice alone with the voice over an accompaniment wash.
-
-```bash
-take="recordings/song.wav"
-vox-picta --whisper --split "$take" outputs/voice.png
-vox-picta --whisper --split-underpaint "$take" outputs/underpainting.png
-```
 
 For YAML runs, edit the `split` section in `config/cli_config.yaml`. Both options default to `false` for the full mix. To paint the voice over an accompaniment wash, use the following settings.
 
