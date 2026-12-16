@@ -172,7 +172,7 @@ def test_microphone_samples_use_the_same_pipeline(
         assert main(["--config", str(config)]) == 0
         assert capsys.readouterr().out.splitlines() == [
             "🔴 REC",
-            "⏹️ REC STOP",
+            "⏹️  REC STOP",
             "🎨 Rendering...",
             f"🎊 Successfully Saved {output.with_name(name)} 🥳🎉",
         ]
@@ -200,7 +200,7 @@ def test_enter_finishes_recording_and_saves(tmp_path, monkeypatch, duration, cap
         monkeypatch.setattr("vox_picta.cli.microphone_blocks", capture)
         assert main(["--config", str(config)]) == 0
         assert capsys.readouterr().out.splitlines() == [
-            "🔴 REC", "⏹️ REC STOP", "🎨 Rendering...", f"🎊 Successfully Saved {output} 🥳🎉",
+            "🔴 REC", "⏹️  REC STOP", "🎨 Rendering...", f"🎊 Successfully Saved {output} 🥳🎉",
         ]
         assert output.is_file()
 
