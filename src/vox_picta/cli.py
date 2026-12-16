@@ -97,7 +97,7 @@ def _record(seconds: int | None):
             sys.stdin.readline()
             break
     if started:
-        print("⏹️ REC STOP", flush=True)
+        print("⏹️  REC STOP", flush=True)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
