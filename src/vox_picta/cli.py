@@ -1,24 +1,102 @@
 """Run the audio-to-PNG pipeline from the command line."""
 
 import argparse
+import select
 import sys
 from time import perf_counter
 from collections.abc import Sequence
 from pathlib import Path
 
+import yaml
+
+if __name__ == "__main__" and not __package__:
+    # Direct execution from a checkout, including before an editable install.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    __package__ = "vox_picta"
+
 from .audio import AudioError, file_blocks, microphone_blocks
+from .config import load_config
 from .diagnostics import trace_parts
 from .pipeline import Performance
 from .style import VOICE_LAYERS, Style
-from .output import save_png
+from .output import save_painting
 from .render import render_image
 
 
+def _config_args(path: Path) -> list[str]:
+    """Use the same argparse choices and defaults for YAML and command-line runs."""
+    cfg = load_config(path)
+    auto_trace = cfg.get("debug_json") is True
+    if isinstance(cfg.get("debug_json"), bool):
+        del cfg["debug_json"]
+    options = ("layout", "palette", "layers", "debug_json", "whisper_mode")
+    for key, value in cfg.items():
+        if key in (*options, "input", "output"):
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{key} must be a non-empty string")
+        elif key == "mode":
+            if value not in ("mic", "file"):
+                raise ValueError("mode must be mic or file")
+        elif key == "record":
+            if value is not None and type(value) is not int:
+                raise ValueError("record must be an integer number of seconds")
+        elif key == "split":
+            if not isinstance(value, bool):
+                raise ValueError("split must be true or false")
+        elif key == "whisper":
+            if value is not None and not isinstance(value, (bool, str)):
+                raise ValueError("whisper must be true, false or a whisper mode")
+        else:
+            raise ValueError(f"unknown setting {key!r}")
+
+    if not cfg.get("output"):
+        raise ValueError("output is required")
+    if auto_trace:
+        cfg["debug_json"] = str(Path(cfg.output).with_suffix(".json"))
+    args = [f"--{key.replace('_', '-')}={cfg[key]}" for key in options if cfg.get(key) is not None]
+    mode = cfg.get("mode")
+    if mode == "mic":
+        args.append("--until-enter" if cfg.get("record") is None else f"--record={cfg.record}")
+    elif mode is None and cfg.get("record") is not None:
+        args.append(f"--record={cfg.record}")
+    if cfg.get("split"):
+        args.append("--split")
+    if cfg.get("whisper") is True:
+        args.append("--whisper")
+    elif isinstance(cfg.get("whisper"), str):
+        args.append(f"--whisper-mode={cfg.whisper}")
+    args.append("--")
+    if mode != "mic" and cfg.get("input"):
+        args.append(cfg.input)
+    args.append(cfg.output)
+    return args
+
+
+def _record(seconds: int | None):
+    interactive = sys.stdin is not None and sys.stdin.isatty()
+    if seconds is None and not interactive:
+        raise AudioError("Recording without a time limit requires a terminal. Set record to a duration in seconds.")
+    limit = "without a time limit" if seconds is None else f"for up to {seconds} s"
+    prompt = " Press Enter to finish and save." if interactive else ""
+    print(f"Recording {limit}.{prompt}", file=sys.stderr, flush=True)
+    for block in microphone_blocks(seconds):
+        yield block
+        # A terminal in line mode becomes readable when Enter is pressed.
+        if interactive and select.select([sys.stdin], [], [], 0)[0]:
+            sys.stdin.readline()
+            break
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Render a vocal performance as a PNG.")
+    config = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    config.add_argument("--config", type=Path, help="Read all arguments from a YAML file")
+    parser = argparse.ArgumentParser(description="Render a vocal performance as a PNG.",
+                                     parents=[config], allow_abbrev=False)
     parser.add_argument("input", type=Path, nargs="?", help="Audio or video file to analyze")
     parser.add_argument("output", type=Path, help="Path for the new PNG file")
-    parser.add_argument("--record", type=int, metavar="SECONDS", help="Record the default microphone")
+    mic = parser.add_mutually_exclusive_group()
+    mic.add_argument("--record", type=int, metavar="SECONDS", help="Record the default microphone")
+    mic.add_argument("--until-enter", action="store_true", help="Record until Enter is pressed")
     parser.add_argument("--split", action="store_true",
                         help="Separate vocals with local Spleeter 2stems before analysis (experimental)")
     parser.add_argument("--debug-json", type=Path)
@@ -30,34 +108,37 @@ def main(argv: Sequence[str] | None = None) -> int:
                        help="Breathy singing and unpitched white with a cool wash (defaults to timbre)")
     study.add_argument("--whisper-mode", choices=("cool", "pure", "pitch"), dest="whisper",
                        help="Compare cool wash, pure white, and pitched singing only")
+    source, remaining = config.parse_known_args(argv)
+    if source.config is not None:
+        if remaining:
+            parser.error("use --config by itself or supply command-line arguments")
+        try:
+            argv = _config_args(source.config)
+        except (OSError, ValueError, yaml.YAMLError) as error:
+            parser.error(f"{source.config}: {error}")
     args = parser.parse_args(argv)
     layers = args.layers or ("timbre" if args.whisper else Style.layers)
     style = Style(layout=args.layout, palette=args.palette, layers=layers,
                   whisper=args.whisper)
-    if args.debug_json and (args.debug_json.exists() or args.debug_json.suffix.lower() != ".json"):
-        parser.error("--debug-json requires a new .json file")
-    if (args.input is None) == (args.record is None):
-        parser.error("provide an audio or video file, or use --record SECONDS")
+    if args.debug_json and args.debug_json.suffix.lower() != ".json":
+        parser.error("--debug-json requires a .json file")
+    recording = args.until_enter or args.record is not None
+    if (args.input is not None) == recording:
+        parser.error("provide an audio or video file, --record SECONDS, or --until-enter")
     if args.record is not None and args.record <= 0:
         parser.error("--record requires a positive number of seconds")
     if args.output.suffix.lower() != ".png":
         parser.error("the output path must end in .png")
-    if args.output.exists() or args.output.is_symlink():
-        parser.exit(1, f"vox-picta: output already exists: {args.output}\n")
 
     try:
-        if args.record is None:
-            blocks = file_blocks(args.input)
-        else:
-            print(
-                f"Opening the default microphone for {args.record} s of recording.",
-                file=sys.stderr,
-                flush=True,
-            )
-            blocks = microphone_blocks(args.record)
+        # Detect invalid output directories before opening the microphone.
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        if args.debug_json:
+            args.debug_json.parent.mkdir(parents=True, exist_ok=True)
+        blocks = _record(args.record) if recording else file_blocks(args.input)
         if args.split:
             from .separation import vocal_blocks
-            blocks = vocal_blocks(blocks, microphone=args.record is not None)
+            blocks = vocal_blocks(blocks, microphone=recording)
         session = None
         for rate, block in blocks:
             if session is None:
@@ -67,13 +148,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise AudioError("The audio is empty.")
         features, composition = session.finish()
         strokes = composition.strokes
+        print("🎨 Rendering...", flush=True)
         start = perf_counter()
-        save_png(render_image(strokes, style), args.output)
-        session.timings["render_png"] = perf_counter()-start
-        if args.debug_json:
-            with args.debug_json.open("x") as output:
+        with save_painting(render_image(strokes, style), args.output, args.debug_json) as (saved, output):
+            session.timings["render_png"] = perf_counter()-start
+            print(f"🎊 Successfully Saved {saved} 🥳🎉")
+            if output:
                 output.writelines(trace_parts(features, composition, session.timings, style,
                                               separation="spleeter:2stems" if args.split else None))
+                print(f"Saved {output.name}")
     except (ValueError, OSError) as error:
         parser.exit(1, f"vox-picta: {error}\n")
     except KeyboardInterrupt:
@@ -81,5 +164,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if not strokes:
         print("No voiced frames detected. Saved a blank canvas.", file=sys.stderr)
-    print(f"Saved {args.output}")
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

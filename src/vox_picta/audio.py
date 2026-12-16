@@ -68,8 +68,8 @@ def _read(path):
         raise AudioError(f"Could not read audio from {path}: {error}") from error
 
 
-def microphone_blocks(seconds: int):
-    if seconds <= 0:
+def microphone_blocks(seconds: int | None):
+    if seconds is not None and seconds <= 0:
         raise AudioError("Recording duration must be a positive number of seconds.")
     try:
         import sounddevice as sd
@@ -77,15 +77,16 @@ def microphone_blocks(seconds: int):
         raise AudioError("Microphone recording requires python-sounddevice and PortAudio.") from error
     try:
         rate = round(sd.query_devices(kind="input")["default_samplerate"])
-        remaining = seconds*rate
+        remaining = None if seconds is None else seconds*rate
         with sd.InputStream(samplerate=rate, channels=1, dtype="float32", latency="high") as mic:
-            while remaining:
-                count = min(4096, remaining)
+            while remaining is None or remaining > 0:
+                count = 4096 if remaining is None else min(4096, remaining)
                 block, overflow = mic.read(count)
                 if overflow:
                     raise AudioError("Recording had an audio buffer overflow.")
                 yield rate, block
-                remaining -= count
+                if remaining is not None:
+                    remaining -= count
     except (sd.PortAudioError, ValueError) as error:
         raise AudioError(f"Could not record from the default input: {error}") from error
 

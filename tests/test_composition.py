@@ -10,6 +10,21 @@ def arrange(pcm):
     return compose(make_gestures(extract_browser_features(pcm)))
 
 
+def test_iwa_accent_follows_the_note_across_different_registers():
+    def accented_middle(hz):
+        neighbor = voice(.5, hz)
+        gap = np.zeros(4400)
+        pcm = np.concatenate([neighbor, gap, voice(.5, 220), gap, neighbor])
+        notes = make_gestures(extract_browser_features(pcm))
+        # Keep brightness contrast constant while moving the surrounding notes.
+        notes[0].brightness = notes[2].brightness = notes[1].brightness - .7
+        middle = compose(notes).strokes[1]
+        assert middle.accent > .9
+        return middle.pigment
+
+    np.testing.assert_array_equal(accented_middle(110), accented_middle(440))
+
+
 def test_occupancy_and_spacing():
     small = arrange(separated(seconds=.1))
     with_pause = arrange(np.pad(separated(seconds=.1), (0, 220500)))

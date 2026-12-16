@@ -152,6 +152,8 @@ A dot, a sweep, and a splash are all ways of making **one mark for one vocal eve
 
 Across a whole song, the rhythm of phrases and rests shapes where colors gather and where the eye can rest. Grain, bristle marks, and occasional flashes of contrasting pigment give the surface its texture.
 
+The `iwa` palette gives each pitch a fixed pair of pigments across songs. Between C3 and F5, a new pair appears every two or three semitones. The colors blend continuously as the voice slides. A3 is ultramarine (群青), C♯4 is turquoise blue (浅葱), and G4 is malachite green (緑青). Higher notes pass through pine green (松葉) and fresh leaf green (若葉) to ochre (黄土). Notes that sound especially bright within a performance bring out more of the second pigment.
+
 These relationships are artistic choices. There is no single correct color for a note.
 
 ---
@@ -305,21 +307,51 @@ Composition and pigment textures are deterministic for the same decoded samples,
 
 The standard setup works without Spleeter. For [optional vocal separation](#optional-vocal-source-separation), add the separate Spleeter environment after completing these steps.
 
-Install [Conda](https://docs.conda.io/projects/conda/en/stable/user-guide/install/index.html) and open a terminal in the repository root. The examples use a macOS or Linux shell. The main environment includes Python 3.13, NumPy, Pillow, SoundFile, and FFmpeg.
+Install [Conda](https://docs.conda.io/projects/conda/en/stable/user-guide/install/index.html). The examples use a macOS or Linux shell. Replace `path/to/vox-picta` with the path to your checkout. The main environment includes Python 3.13, NumPy, Pillow, PyYAML, SoundFile, and FFmpeg.
 
-```sh
+```bash
+cd path/to/vox-picta
 conda env create --file environment.yml
-conda run -n voxpicta python -m pip install --no-index --no-deps --no-build-isolation -e .
-conda run -n voxpicta vox-picta --help
+conda activate voxpicta
+python -m pip install --no-index --no-deps --no-build-isolation -e .
 ```
 
-### Paint the included recording
+If you already have a `voxpicta` environment without PyYAML, run `conda install -n voxpicta -c conda-forge pyyaml`.
+
+### Prepare your local settings once
+
+From the repository root, make a copy of [cli_config_example.yaml](config/cli_config_example.yaml) and rename the copy to `cli_config.yaml`. Git tracks the example and ignores your local settings. This command preserves any existing local file.
+
+```bash
+cp -n config/cli_config_example.yaml config/cli_config.yaml
+```
+
+Edit `config/cli_config.yaml` to choose your input. Paths can be absolute or relative to the repository root when you run the commands below.
+
+- **Microphone** (default) — Install the [microphone dependency](#record-directly-from-a-microphone) first. With `mode: mic` and `record: null`, there is no time limit. **Press Enter when you finish singing** to render and save. Set `record: 30` to stop after 30 seconds or when you press Enter, whichever comes first. Ctrl+C cancels the run.
+- **Audio or video file** — Set `mode: file` to paint the included recording or change `input` to another file. You can leave both `input` and `record` in place when switching modes.
+
+### Run from a YAML file
+
+In a new terminal, run these commands. If you are already in the repository root with `voxpicta` active, just run the last line.
+
+```bash
+cd path/to/vox-picta
+conda activate voxpicta
+python src/vox_picta/cli.py --config config/cli_config.yaml
+```
+
+The installed command also accepts `vox-picta --config config/cli_config.yaml`. Use `--config` on its own.
+
+Vox Picta creates missing output directories and prints the saved path. Repeated runs keep each painting as `birthday.png`, `birthday_001.png`, `birthday_002.png`, and so on. Replace the sample with your own audio or video path whenever you like.
+
+Set `debug_json: true` to save a matching trace such as `birthday_001.json` beside the PNG. You can also specify a separate JSON path. If either name is taken, both files advance to the next available number.
+
+### Paint the included recording with individual arguments
 
 ```sh
 conda run -n voxpicta vox-picta --whisper web/assets/Happy_Birthday_Vox-Picta.m4a outputs/birthday.png
 ```
-
-Use a new PNG filename for each run. Vox Picta creates missing output directories and refuses to overwrite existing files. Replace the sample with your own audio or video path whenever you like.
 
 The public browser uses `field` composition, the `iwa` palette, timbre-sensitive layering, and cool-edged white whispers. **Run the CLI with `--whisper` to match those painting settings.** The plain CLI defaults to `glaze` layering with whisper detection off. Use `--layers timbre` on its own for voice-sensitive layering without unpitched whispers.
 
@@ -549,6 +581,7 @@ It is a personal exploration of what becomes possible when these disciplines are
 - [SoundFile](https://python-soundfile.readthedocs.io/en/latest/)
 - [FFmpeg](https://ffmpeg.org/)
 - [Pillow](https://pillow.readthedocs.io/)
+- [PyYAML](https://pyyaml.org/) (CLI configuration)
 - [Pyodide](https://pyodide.org/)
 - [ffmpeg.wasm](https://ffmpegwasm.netlify.app/)
 - [Spleeter](https://github.com/deezer/spleeter)

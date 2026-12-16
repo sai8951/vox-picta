@@ -1,3 +1,4 @@
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,8 +9,69 @@ import soundfile as sf
 from PIL import Image
 
 from vox_picta.cli import main
+from vox_picta.config import load_config
 from vox_picta.features import SAMPLE_RATE
 from vox_picta.render import CANVAS_SIZE, PAPER_COLOR
+
+
+def test_config_direct_script_matches_flags(tmp_path, monkeypatch):
+    script = Path(__file__).resolve().parents[1] / "src/vox_picta/cli.py"
+    monkeypatch.chdir(tmp_path)
+    t = np.arange(SAMPLE_RATE // 2) / SAMPLE_RATE
+    sf.write("歌.wav", .2*np.sin(2*np.pi*330*t), SAMPLE_RATE)
+    config = Path("config/cli_config.yaml")
+    config.parent.mkdir()
+    config.write_text(
+        "mode: file\nrecord: 10\ninput: 歌.wav\noutput: result.png\ndebug_json: logs/trace.json\n"
+        "palette: mineral\nlayout: current\nlayers: impasto\nwhisper: pure\n",
+        encoding="utf-8",
+    )
+    subprocess.run([sys.executable, str(script), "--config", str(config)], check=True)
+    assert Path("logs/trace.json").is_file()
+    assert main(["歌.wav", "flags.png", "--palette", "mineral", "--layout", "current",
+                 "--layers", "impasto", "--whisper-mode", "pure"]) == 0
+    assert Path("result.png").read_bytes() == Path("flags.png").read_bytes()
+
+
+@pytest.mark.parametrize("setting", [
+    "palette: unknown", "palete: iwa", "record: true", "record: 2",
+    "split: 'false'", "layers: [", "output: false", "mode: invalid",
+])
+def test_invalid_config_is_a_usage_error(tmp_path, setting):
+    config = tmp_path / "bad.yaml"
+    config.write_text(f"input: song.wav\noutput: {tmp_path / 'out.png'}\n{setting}\n")
+    with pytest.raises(SystemExit, match="2"):
+        main(["--config", str(config)])
+
+
+def test_nested_config(tmp_path):
+    config = tmp_path / "nested.yaml"
+    config.write_text("style:\n  palette: iwa\n")
+    cfg = load_config(config)
+    assert cfg.style.palette == "iwa"
+    with pytest.raises(AttributeError):
+        _ = cfg.style.missing
+
+
+def test_png_and_trace_skip_collisions_together(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    sf.write("song.wav", np.zeros(SAMPLE_RATE), SAMPLE_RATE)
+    config = Path("run.yaml")
+    config.write_text("mode: file\ninput: song.wav\noutput: aaa.png\ndebug_json: true\n")
+    Path("aaa.json").write_text("keep")
+    Path("aaa_001.png").write_bytes(b"keep")
+    for index in ("002", "003"):
+        assert main(["--config", str(config)]) == 0
+        assert Path(f"aaa_{index}.png").is_file()
+        assert Path(f"aaa_{index}.json").stat().st_size > 0
+    assert Path("aaa.json").read_text() == "keep"
+    assert Path("aaa_001.png").read_bytes() == b"keep"
+    assert not Path("aaa.png").exists()
+    assert not Path("aaa_001.json").exists()
+    assert main(["song.wav", "aaa.png", "--debug-json", "logs/trace.json"]) == 0
+    assert main(["song.wav", "aaa.png", "--debug-json", "logs/trace.json"]) == 0
+    assert Path("logs/trace_004.json").is_file()
+    assert Path("aaa_004.png").is_file()
 
 
 def test_runs_to_png_deterministically_and_varies_with_input(tmp_path: Path) -> None:
@@ -31,8 +93,8 @@ def test_runs_to_png_deterministically_and_varies_with_input(tmp_path: Path) -> 
         assert low_image.size == CANVAS_SIZE
         assert low_image.tobytes() != high_image.tobytes()
 
-    with pytest.raises(SystemExit, match="1"):
-        main([str(high), str(first)])
+    assert main([str(high), str(first)]) == 0
+    assert first.with_name("first_001.png").read_bytes() == different.read_bytes()
     assert first.read_bytes() == repeat.read_bytes()
 
 
@@ -64,7 +126,7 @@ def test_bad_audio_returns_error_without_output(
 
 
 def test_microphone_samples_use_the_same_pipeline(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys,
 ) -> None:
     device_rate = 16_000
     time_s = np.arange(device_rate) / device_rate
@@ -100,6 +162,40 @@ def test_microphone_samples_use_the_same_pipeline(
     assert main([str(source), str(from_file)]) == 0
     assert main(["--record", "1", str(from_mic)]) == 0
     assert from_file.read_bytes() == from_mic.read_bytes()
+    config = tmp_path / "mic.yaml"
+    output = tmp_path / "new" / "takes" / "mic.png"
+    config.write_text(f"mode: mic\ninput: unused.wav\nrecord: 1\ndebug_json: false\noutput: {output}\n")
+    capsys.readouterr()
+    for name in ("mic.png", "mic_001.png", "mic_002.png", "mic_003.png"):
+        assert main(["--config", str(config)]) == 0
+        assert capsys.readouterr().out.splitlines() == [
+            "🎨 Rendering...",
+            f"🎊 Successfully Saved {output.with_name(name)} 🥳🎉",
+        ]
+        assert output.with_name(name).read_bytes() == from_mic.read_bytes()
+
+
+@pytest.mark.parametrize("duration", ["null", "30"])
+def test_enter_finishes_recording_and_saves(tmp_path, monkeypatch, duration):
+    import os
+    pty = pytest.importorskip("pty")
+    master, slave = pty.openpty()
+    output = tmp_path / "live.png"
+    config = tmp_path / "mic.yaml"
+    config.write_text(f"mode: mic\nrecord: {duration}\noutput: {output}\n")
+
+    def capture(seconds):
+        assert seconds == (None if duration == "null" else 30)
+        yield SAMPLE_RATE, np.zeros((4096, 1))
+        os.write(master, b"\n")
+        yield SAMPLE_RATE, np.zeros((4096, 1))
+        pytest.fail("recording continued after Enter")
+
+    with os.fdopen(master, "wb") as terminal, os.fdopen(slave) as stdin:
+        monkeypatch.setattr(sys, "stdin", stdin)
+        monkeypatch.setattr("vox_picta.cli.microphone_blocks", capture)
+        assert main(["--config", str(config)]) == 0
+        assert output.is_file()
 
 
 def test_recording_without_optional_dependency_fails_cleanly(
