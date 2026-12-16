@@ -282,6 +282,8 @@ These are open questions rather than claims about the capabilities of the curren
 
 **[Explore the technical documentation →](TECHNICAL.md)**
 
+[Run the CLI with a YAML file](TECHNICAL.md#run-from-a-yaml-file) to paint the included recording or sing into your microphone.
+
 Want to go beyond the browser? Explore the engine, run Vox Picta locally, and unlock optional vocal separation.
 
 ---

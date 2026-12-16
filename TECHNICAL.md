@@ -4,6 +4,7 @@
 
 - [Technical Overview](#technical-overview)
 - [Run Locally](#run-locally)
+  - [Run the CLI with a YAML file](#run-from-a-yaml-file)
 - [Optional Vocal Source Separation](#optional-vocal-source-separation)
 - [Technical References](#technical-references)
 
@@ -50,20 +51,38 @@ python -m pip install --no-index --no-deps --no-build-isolation -e .
 
 If you already have a `voxpicta` environment without PyYAML, run `conda install -n voxpicta -c conda-forge pyyaml`.
 
-### Prepare your local settings once
+### Run from a YAML file
 
-From the repository root, make a copy of [cli_config_example.yaml](config/cli_config_example.yaml) and rename the copy to `cli_config.yaml`. Git tracks the example and ignores your local settings. This command preserves any existing local file.
+#### Prepare your local settings once
+
+After [setting up the Python environment](#set-up-the-python-environment), copy [cli_config_example.yaml](config/cli_config_example.yaml) from the repository root. Git ignores your local `cli_config.yaml`, and `cp -n` preserves any settings you already have.
 
 ```bash
 cp -n config/cli_config_example.yaml config/cli_config.yaml
 ```
 
-Edit `config/cli_config.yaml` to choose your input. Paths can be absolute or relative to the repository root when you run the commands below.
+#### Choose your input
 
-- **Microphone** (default) — Install the [microphone dependency](#record-directly-from-a-microphone) first. With `mode: mic` and `record: null`, there is no time limit. **Press Enter when you finish singing** to render and save. Set `record: 30` to stop after 30 seconds or when you press Enter, whichever comes first. Ctrl+C cancels the run.
-- **Audio or video file** — Set `mode: file` to paint the included recording or change `input` to another file. You can leave both `input` and `record` in place when switching modes.
+**Try the included recording.** In `config/cli_config.yaml`, change `mode: mic` to `mode: file`. These are the settings for *Happy Birthday, Vox Picta*. You can leave the other settings in place.
 
-### Run from a YAML file
+```yaml
+mode: file
+input: web/assets/Happy_Birthday_Vox-Picta.m4a
+output: outputs/birthday.png
+```
+
+To paint your own audio or video, change `input`. Paths can be absolute or relative to the directory where you run the command.
+
+**Sing into the microphone.** The example defaults to `mode: mic`. Install the [microphone dependency](#record-directly-from-a-microphone) once. You can keep the file path in `input` when you switch modes.
+
+```yaml
+mode: mic
+record: null  # No time limit. Press Enter to finish and save.
+```
+
+Set `record: 30` to stop after 30 seconds or when you press Enter, whichever comes first. Ctrl+C cancels the run.
+
+#### Start the CLI
 
 In a new terminal, run these commands. If you are already in the repository root with `voxpicta` active, just run the last line.
 
@@ -75,7 +94,14 @@ python src/vox_picta/cli.py --config config/cli_config.yaml
 
 The installed command also accepts `vox-picta --config config/cli_config.yaml`. Use `--config` on its own.
 
-Vox Picta creates missing output directories and prints the saved path. Repeated runs keep each painting as `birthday.png`, `birthday_001.png`, `birthday_002.png`, and so on. Replace the sample with your own audio or video path whenever you like.
+In microphone mode, **press Enter in the terminal when you finish singing**. In file mode, rendering starts automatically after analysis.
+
+```text
+🎨 Rendering...
+🎊 Successfully Saved outputs/birthday.png 🥳🎉
+```
+
+Vox Picta creates missing output directories and prints the saved path. Repeated runs keep each painting as `birthday.png`, `birthday_001.png`, `birthday_002.png`, and so on.
 
 Set `debug_json: true` to save a matching trace such as `birthday_001.json` beside the PNG. You can also specify a separate JSON path. If either name is taken, both files advance to the next available number.
 
