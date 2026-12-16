@@ -153,7 +153,16 @@ async function main() {
     assert(await title.isHidden());
     assert(await page.locator("#share").isHidden());
     assert(await page.locator("#copy-site").isVisible());
+    const galleryTitle = page.locator("#gallery-title");
+    const saveHint = page.locator(".gallery .save-hint");
+    assert(await saveHint.isHidden());
+    assert.equal(await galleryTitle.textContent(),"サンプル作品");
+    await page.click("[data-language=en]");
+    assert.equal(await galleryTitle.textContent(),"Sample Artwork");
+    await page.click("[data-language=ja]");
     const published = await run(demo, "published");
+    assert(await saveHint.isVisible());
+    assert.equal(await galleryTitle.textContent(),"あなたの作品");
     assert(published.png.equals(reference.png));
     assert.equal(await page.locator("#inspector").count(), 0);
     assert(await page.locator("#share").isVisible());
@@ -197,6 +206,7 @@ async function main() {
     await page.locator(".wordmark").screenshot({path:path.join(folder,"wordmark-desktop.png")});
     for (const lang of ["en","ja"]) {
       await page.click("[data-language="+lang+"]");
+      assert.equal(await galleryTitle.textContent(),lang==="en" ? "Your artwork" : "あなたの作品");
       for (const width of [900,1280,1440]) {
         await page.setViewportSize({width,height:900});
         await page.waitForFunction(() => {
@@ -248,6 +258,7 @@ async function main() {
       await Promise.all([page.waitForEvent("load"), home.click()]);
       assert.equal(page.url(), release);
       assert(await page.locator("#sample-title").isVisible());
+      assert(await saveHint.isHidden());
       assert(await page.locator("#share").isHidden());
       assert(await title.isHidden());
     }

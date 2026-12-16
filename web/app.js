@@ -16,7 +16,7 @@ const feedback = document.querySelector("#feedback");
 const status = document.querySelector("#status");
 const spinner = document.querySelector("#busy-indicator");
 const art = document.querySelector("#art");
-const artKind = document.querySelector("#art-kind");
+const galleryTitle = document.querySelector("#gallery-title");
 const sampleTitle = document.querySelector("#sample-title");
 const filename = document.querySelector("#filename");
 const artTitle = document.querySelector("#art-title");
@@ -29,7 +29,8 @@ const guide = document.querySelector(".recording-guide");
 const hint = document.querySelector(".gallery .save-hint");
 const siteShare = document.querySelector(".site-share");
 const alignDividers = new ResizeObserver(() => {
-  const gap = guide.getBoundingClientRect().top - hint.getBoundingClientRect().bottom;
+  const lastRow = hint.hidden ? document.querySelector(".art-caption") : hint;
+  const gap = guide.getBoundingClientRect().top - lastRow.getBoundingClientRect().bottom;
   siteShare.style.setProperty("--guide-gap", gap + "px");
 });
 for (const block of document.querySelectorAll(".intro, .gallery-heading, .art-frame, .art-caption, .gallery .save-hint")) {
@@ -157,10 +158,11 @@ function showImage(url, title, altKey, preserveEdit = false) {
   art.src = imageUrl;
   art.dataset.i18nAlt = altKey;
   art.alt = text(altKey);
-  artKind.dataset.i18n = "generated";
-  artKind.textContent = text("generated");
+  galleryTitle.dataset.i18n = "generated";
+  galleryTitle.textContent = text("generated");
   if (previousUrl) URL.revokeObjectURL(previousUrl);
   sampleTitle.hidden = true;
+  hint.hidden = false;
   sampleSource.hidden = true;
   filename.hidden = false;
   setDefaultTitle(title, preserveEdit);

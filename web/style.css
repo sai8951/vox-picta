@@ -294,7 +294,9 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
 }
 
 .gallery { min-width: 0; }
-.gallery-heading, .art-caption {
+.art-caption {
+  margin-top: 8px;
+  min-height: 48px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -302,10 +304,10 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
 }
 .gallery-heading {
   margin-block-end: var(--preview-heading-gap);
+  font-size: 13px;
+  font-weight: 600;
   line-height: var(--preview-heading-height);
 }
-.gallery-heading h2 { font-size: 13px; font-weight: 600; }
-.gallery-heading span { font-size: 12px; color: var(--muted); }
 .art-frame {
   padding: var(--frame-padding);
   border: 1px solid #e0ddd0;
@@ -318,10 +320,6 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
   height: auto;
   aspect-ratio: 16 / 9;
   background: #f7f2e8;
-}
-.art-caption {
-  margin-top: 8px;
-  min-height: 48px;
 }
 .caption-text { min-width: 0; }
 .art-title {
