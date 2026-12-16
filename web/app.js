@@ -33,7 +33,7 @@ let saveBeforeX;
 let sharedFile;
 // Site links never include the local artwork, its title or the current page query.
 const encodedSite = encodeURIComponent(SITE_URL);
-openX.href = "https://x.com/intent/tweet?url=" + encodedSite;
+openX.href = "https://x.com/intent/tweet?text=" + encodeURIComponent(SITE_URL + "\n#vox_picta");
 document.querySelector("#site-x").href = openX.href;
 document.querySelector("#site-facebook").href =
   "https://www.facebook.com/sharer/sharer.php?u=" + encodedSite;

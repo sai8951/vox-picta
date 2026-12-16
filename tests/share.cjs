@@ -113,14 +113,15 @@ module.exports = async function checkSharing(page, folder) {
   const links = options.getByRole("group", { name: "Vox Pictaを紹介" });
   assert(await artwork.locator("#share-x").isVisible());
   assert(await links.locator("#copy-url").isVisible());
-  for (const [name, endpoint, key] of [
-    ["X", "https://x.com/intent/tweet", "url"],
+  const xDraft = site + "\n#vox_picta";
+  for (const [name, endpoint, key, value = site] of [
+    ["X", "https://x.com/intent/tweet", "text", xDraft],
     ["Facebook", "https://www.facebook.com/sharer/sharer.php", "u"],
     ["LINE", "https://social-plugins.line.me/lineit/share", "url"],
   ]) {
     const link = links.getByRole("link", { name, exact:true });
     assert(await link.isVisible());
-    assert.equal(await link.getAttribute("href"), endpoint+"?"+key+"="+encodeURIComponent(site));
+    assert.equal(await link.getAttribute("href"), endpoint+"?"+key+"="+encodeURIComponent(value));
     assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
   }
   await page.click("#share-x");
@@ -128,7 +129,7 @@ module.exports = async function checkSharing(page, folder) {
   assert.deepEqual(await page.evaluate(()=>window.events),["copied","open"]);
   const intent = new URL(await page.evaluate(()=>window.postUrl));
   assert.equal(intent.origin+intent.pathname,"https://x.com/intent/tweet");
-  assert.equal(intent.searchParams.get("url"),site);
+  assert.deepEqual([...intent.searchParams], [["text", xDraft]]);
   assert(!intent.href.includes(encodeURIComponent("夏の声")));
   const [download] = await Promise.all([page.waitForEvent("download"),save.click()]);
   assert.equal(download.suggestedFilename(),"夏の声-share.png");

@@ -60,11 +60,11 @@ Open **Share** and choose **Share your artwork** to send the titled PNG.
 | Action | What happens |
 | --- | --- |
 | **Share via app** | On supported devices, choose an app from the system share menu to send the titled PNG and site link. This is a good first choice on phones. |
-| **Share on X** | On a computer, the app copies the titled PNG. Paste it into the X draft with ⌘V or Ctrl+V. On a phone, the app starts a PNG download before opening X. Select the saved image to attach it. Both drafts include the site URL. |
+| **Share on X** | On a computer, the app copies the titled PNG. Paste it into the X draft with ⌘V or Ctrl+V. On a phone, the app starts a PNG download before opening X. Select the saved image to attach it. The draft starts with the site URL and `#vox_picta` on the next line. |
 | **Instagram** | Downloads the titled PNG and offers a link to Instagram. Select the saved image when creating your post. |
 | **Copy image** or **Save image** | Copies or downloads the titled PNG so you can attach it yourself. |
 
-Under **Share Vox Picta**, choose **X**, **Facebook**, **LINE**, or **Copy site URL** to invite someone to try the app. Only the public site URL is shared. The link contains neither your painting nor its title.
+Under **Share Vox Picta**, choose **X**, **Facebook**, **LINE**, or **Copy site URL** to invite someone to try the app. X includes `#vox_picta` below the public site URL. The link contains neither your painting nor its title.
 
 The interface is available in English and Japanese.
 
