@@ -280,11 +280,12 @@ These are open questions rather than claims about the capabilities of the curren
 
 ## 🛠️ Technical Documentation
 
+Wanna go beyond the browser? Explore the engine, run Vox Picta locally, and unlock optional vocal separation.
+
 **[Explore the technical documentation →](TECHNICAL.md)**
 
-Run the CLI [from a YAML file](TECHNICAL.md#run-from-a-yaml-file) to reuse your settings or [with command-line arguments](TECHNICAL.md#run-with-command-line-arguments) for a single run.
-
-Both CLI methods accept the same [audio and video file formats](TECHNICAL.md#supported-input-file-extensions) and support [optional vocal separation](TECHNICAL.md#optional-vocal-source-separation).
+- Run the CLI [from a YAML file](TECHNICAL.md#run-from-a-yaml-file) to reuse your settings or [with command-line arguments](TECHNICAL.md#run-with-command-line-arguments) for a single run.
+- Both methods support the same [audio and video file formats](TECHNICAL.md#supported-input-file-extensions), live singing through your microphone, and [optional vocal separation](TECHNICAL.md#optional-vocal-source-separation).
 
 ---
 
