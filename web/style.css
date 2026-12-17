@@ -25,7 +25,7 @@ p, h1, h2, figure { margin: 0; }
 
 .site-footer {
   padding-bottom: 30px;
-  text-align: center;
+  text-align: right;
   font-size: 12px;
   line-height: 1.7;
   color: var(--muted);
@@ -117,7 +117,7 @@ p, h1, h2, figure { margin: 0; }
   column-gap: clamp(40px, 6vw, 95px);
   row-gap: clamp(12px, 1.25vw, 18px);
   align-items: start;
-  padding-block: var(--header-clearance) 76px;
+  padding-block: var(--header-clearance) 40px;
 }
 .studio-title { grid-column: 1 / -1; white-space: nowrap; }
 .intro { padding-block-end: 19px; }
@@ -582,7 +582,7 @@ html[lang="en"] .share-header h2 { font-style: italic; }
 
 @media (max-width: 860px) {
   .shell { width: min(100% - 48px, 680px); }
-  .studio { display: block; padding-block: var(--header-clearance) 50px; }
+  .studio { display: block; padding-block: var(--header-clearance) 30px; }
   .studio-title { font-size: clamp(28px, 10vw, 56px); }
   html[lang="en"] .studio-title { font-size: clamp(20px, 7.4vw, 54px); }
   .intro { padding-block: 0; }
