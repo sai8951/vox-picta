@@ -221,7 +221,6 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
   font-size: 12px;
   line-height: 1.6;
 }
-.duration-guide strong { color: var(--ink); }
 .duration-guide dl {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -237,8 +236,43 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
 }
 .duration-guide dl > div:nth-child(2) { font-weight: 600; color: var(--pine); }
 .duration-guide dl > div:nth-child(2) dd { color: inherit; }
-.input-hint { margin-top: 12px; }
-.drop-hint { margin-top: 3px; }
+.duration-guide strong { color: var(--ink); }
+.duration-guide strong, .local-file-note strong {
+  display: block;
+  text-align: center;
+}
+.mic-privacy-note, .duration-guide p {
+  width: min(100%, 24.5em);
+  margin-inline: auto;
+}
+html[lang="en"] :is(.mic-privacy-note, .duration-guide p) { width: 100%; }
+.local-file-copy {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.mic-privacy-note, .duration-guide p, .local-file-note {
+  text-align: left;
+  text-wrap: balance;
+}
+.mic-privacy-note, .duration-guide p { white-space: pre-line; }
+.input-hint {
+  display: grid;
+  width: 100%;
+  grid-template-columns: max-content minmax(0, max-content);
+  justify-content: center;
+  column-gap: 8px;
+  margin-top: 12px;
+  text-align: left;
+  container-type: inline-size;
+}
+.input-hint span { white-space: pre-line; }
+@container (width < 290px) {
+  .input-hint > * { grid-column: 1 / -1; }
+}
+.drop-hint { margin-top: 6px; font-weight: 600; }
+html[lang="en"] .drop-hint { font-weight: 700; }
 .local-file-note {
   width: 100%;
   margin-top: 13px;
@@ -455,6 +489,15 @@ img[data-named-save]:focus-visible { outline: 2px solid var(--pine); outline-off
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+}
+/* Extend toward the empty left side, leaving at least 4px before Facebook. */
+#site-x { position: relative; }
+#site-x::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  right: -8px;
+  width: 44px;
 }
 .site-links > *:hover { text-decoration: underline; text-underline-offset: 4px; }
 #site-url { width: min(100%, 340px); font-size: 16px; }
