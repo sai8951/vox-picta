@@ -121,7 +121,7 @@ async function main() {
     assert.equal((await run(zero,"zero")).strokes.length,0);
     assert.match(await page.locator("#status").textContent(), /無音/);
     await page.click("[data-language=en]");
-    assert.match(await guide.textContent(), /From 0\.1 s.*About 5 min.*Around 15 min/s);
+    assert.match(await guide.textContent(), /From 0\.1 sec.*Around 5 min.*Around 15 min/s);
     assert.equal((await run(noise,"noise")).strokes.length,0);
     assert.match(await page.locator("#status").textContent(), /No voice/);
     for (const [layout, layers] of [["phrase","impasto"], ["field","reserve"], ["field","timbre"], ["field","articulation"]]) {

@@ -23,6 +23,24 @@ p, h1, h2, figure { margin: 0; }
   margin-inline: auto;
 }
 
+.site-footer {
+  padding-bottom: 30px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.site-footer p:first-child {
+  margin-bottom: 4px;
+  font: italic 15px/1.5 var(--serif);
+}
+.site-footer a {
+  color: inherit;
+  text-decoration-color: #9aa99a;
+  text-underline-offset: 3px;
+}
+.site-footer a:hover { color: var(--pine); text-decoration-color: currentColor; }
+
 .site-header { border-bottom: 1px solid var(--line); }
 .header-inner {
   min-height: var(--header-height);
@@ -102,21 +120,18 @@ p, h1, h2, figure { margin: 0; }
   padding-block: var(--header-clearance) 76px;
 }
 .studio-title { grid-column: 1 / -1; white-space: nowrap; }
-.intro {
-  /* Account for the space above the first line of text when aligning with the frame border. */
-  padding-block: calc(var(--preview-heading-height) + var(--preview-heading-gap) - 8px) 19px;
-}
+.intro { padding-block-end: 19px; }
 h1 {
   font: 600 clamp(42px, 4.1vw, 62px)/1.26 var(--serif);
   letter-spacing: -0.075em;
 }
 html[lang="en"] h1 { letter-spacing: -0.045em; }
 .lede {
-  margin-block-end: 32px;
+  margin-block-end: var(--preview-heading-gap);
   font-size: 15px;
   max-width: 25em;
   color: var(--muted);
-  line-height: 1.9;
+  line-height: var(--preview-heading-height);
 }
 .drop-zone {
   display: grid;
@@ -467,6 +482,7 @@ img[data-named-save]:focus-visible { outline: 2px solid var(--pine); outline-off
   font-size: 13px;
 }
 @media (min-width: 861px) {
+  .gallery-heading { min-height: var(--lede-height, 20px); align-items: center; }
   .site-share { margin-top: max(24px, var(--guide-gap, 76px)); }
 }
 .site-share h3 { margin: 0; font: 16px/1.6 var(--serif); }
@@ -570,7 +586,7 @@ html[lang="en"] .share-header h2 { font-style: italic; }
   .studio-title { font-size: clamp(28px, 10vw, 56px); }
   html[lang="en"] .studio-title { font-size: clamp(20px, 7.4vw, 54px); }
   .intro { padding-block: 0; }
-  .lede { margin-block: 14px 23px; }
+  .lede { margin-block: 14px 16px; line-height: 1.9; }
   .drop-zone { justify-items: start; padding: 18px; text-align: left; }
   .input-actions { justify-content: start; }
   .gallery { margin-block-start: 38px; }

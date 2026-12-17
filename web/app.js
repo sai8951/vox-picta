@@ -25,6 +25,13 @@ const details = document.querySelector("#art-details");
 const sampleSource = document.querySelector("#sample-source");
 const updateShare = setupSharing(art);
 
+// Match the heading row when the introduction wraps on narrow desktops.
+const heading = document.querySelector(".gallery-heading");
+const alignHeadings = new ResizeObserver(([entry]) => {
+  heading.style.setProperty("--lede-height", entry.contentRect.height + "px");
+});
+alignHeadings.observe(document.querySelector(".lede"));
+
 // Only move the site links. The guide can shift as instructions or status text wrap.
 const guide = document.querySelector(".recording-guide");
 const hint = document.querySelector(".gallery .save-hint");
