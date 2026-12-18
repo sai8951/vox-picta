@@ -25,8 +25,8 @@ def test_pages_excludes_preview_and_stale_files(tmp_path, monkeypatch):
 
     assert not (public / "debug.js").exists()
     assert not (public / "preview").exists()
-    assert (public / "assets/Happy_Birthday_Vox-Picta.png").is_file()
-    assert len(list(public.rglob("*.png"))) == 1
+    assert (public / "assets/Happy_Birthday_Vox-Picta.webp").is_file()
+    assert not list(public.rglob("*.png"))
     for path in public.iterdir():
         if path.suffix in {".js", ".css", ".html"}:
             text = path.read_text()

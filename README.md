@@ -6,7 +6,7 @@
 
 🎤 Voice → 🧠 Acoustic Intelligence → 🎨 Painting → 🤖 Robotics → 🖌️ Nihonga
 
-![Happy Birthday, Vox Picta](web/assets/Happy_Birthday_Vox-Picta.png)
+![Happy Birthday, Vox Picta](web/assets/Happy_Birthday_Vox-Picta.webp)
 
 *Happy Birthday, Vox Picta! — Generated from the creator's own singing voice.*
 

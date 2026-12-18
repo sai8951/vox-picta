@@ -45,7 +45,6 @@ vox-picta*.json
 *.[Pp][Nn][Gg]
 
 # Public demo assets
-!/web/assets/Happy_Birthday_Vox-Picta.png
 !/web/assets/Happy_Birthday_Vox-Picta.m4a
 
 # Happy Birthday comparison in TECHNICAL.md

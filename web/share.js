@@ -85,7 +85,7 @@ async function shareFile(image, { title, filename }) {
 // activation can suggest a filename without intercepting the context menu.
 function namedSave(image) {
   image.addEventListener("click", () => {
-    if (!image.dataset.namedSave || image.onclick) return; // Preserve the local stroke inspector.
+    if (!image.dataset.namedSave || image.onclick) return; // Preserve the existing click handler.
     const link = document.createElement("a");
     link.href = image.src;
     link.download = image.dataset.namedSave;

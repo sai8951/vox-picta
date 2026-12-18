@@ -149,7 +149,7 @@ async function main() {
     await page.click("[data-language=ja]");
     await page.goto(release);
     await page.locator("#art").evaluate(el => el.decode());
-    assert.equal(await page.locator("#art").evaluate(el => el.naturalWidth), 1600);
+    assert.equal(await page.locator("#art").evaluate(el => el.naturalWidth), 1328);
     assert(await title.isHidden());
     assert(await page.locator("#share").isHidden());
     assert(await page.locator("#copy-site").isVisible());
