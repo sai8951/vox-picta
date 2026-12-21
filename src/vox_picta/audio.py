@@ -9,7 +9,7 @@ import numpy as np
 import soundfile as sf
 from numpy.typing import NDArray
 
-from .resample import Resampler
+from sonivestigia.core import Resampler
 
 MEDIA_CONTAINERS = frozenset({".3gp", ".avi", ".m4a", ".m4v", ".mkv", ".mov", ".mp4", ".ogv", ".webm"})
 

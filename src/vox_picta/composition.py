@@ -5,8 +5,7 @@ from math import cos, exp, pi, sin
 
 import numpy as np
 
-from .events import smooth
-from .mapping import Stroke, interpolate_rgb
+from .mapping import Stroke, interpolate_rgb, smooth
 from .style import DEFAULT
 
 CANVAS_SIZE = (1600, 900)

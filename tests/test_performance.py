@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from synthesis import voice, vibrato, separated
-from vox_picta.browser_features import extract_browser_features
+from sonivestigia.mono import analyze
 from vox_picta.diagnostics import command, trace
 from vox_picta.mapping import map_strokes
 from vox_picta.pipeline import Performance
@@ -99,7 +99,7 @@ def test_no_pitch_step_spray_and_rough_shout():
 
 
 def test_single_very_long_gesture_and_24_frame_edge():
-    f = extract_browser_features(voice(.27))
+    f = analyze(voice(.27))
     assert len(f.time_s)==24
     assert len(map_strokes(f)) == 1
     s, = perform(voice(65, 247), 123)[1].strokes
@@ -120,8 +120,8 @@ def test_render_only_releases_completed_features_without_changing_png():
     job = Performance(22050, retain_features=False)
     for block in np.array_split(pcm, 117):
         job.push(block)
-    assert job.analyzer.blocks is None
-    assert job.offset > 0
+    assert job.trace is None
+    assert job.gestures and job.stream.buffered_frames < 300
     frames, result = job.finish()
     assert frames is None and not job.pending
     trace_job = Performance(22050, debug=True, retain_features=False)
@@ -167,7 +167,7 @@ def test_brightness_accents_leave_a_uniform_timbre_alone():
     from vox_picta.mapping import make_gestures
     from vox_picta.composition import compose
 
-    notes = make_gestures(extract_browser_features(separated(seconds=.5)))
+    notes = make_gestures(analyze(separated(seconds=.5)))
     notes[0].brightness = notes[1].brightness = notes[2].brightness
     for original, placed in zip(notes, compose(notes).strokes):
         np.testing.assert_array_equal(original.pigment, placed.pigment)

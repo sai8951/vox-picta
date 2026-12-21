@@ -4,9 +4,19 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from .events import Event, HOP, clean_pitch, detect_events, separate_motion, smooth, unpitched_frames
-from .measurements import AcousticFeatures
+from sonivestigia.core import HOP_SECONDS
+from sonivestigia.mono import (
+    AcousticFeatures, Event, clean_pitch, detect_events, separate_motion, unpitched_frames,
+)
+
 from .style import DEFAULT, VOICE_LAYERS, Style
+
+
+def smooth(x, radius):
+    """Smooth brush geometry and paint controls with a Gaussian kernel."""
+    kernel = np.arange(-radius, radius + 1, dtype=float)
+    kernel = np.exp(-0.5 * (kernel / (radius * .48))**2)
+    return np.convolve(np.pad(x, radius, mode="edge"), kernel / kernel.sum(), mode="valid")
 
 
 @dataclass(slots=True)
@@ -87,7 +97,7 @@ def colors(pitch, harmonic, centroid, style):
 
 def _drops(index, intensity, width, style):
     # Integrated rate keeps droplet births tied to the original performance clock.
-    mass = np.cumsum(intensity * HOP * style.spray_rate)
+    mass = np.cumsum(intensity * HOP_SECONDS * style.spray_rate)
     count = int(mass[-1])
     if not count:
         return np.empty((0, 5), 'f')
@@ -114,7 +124,7 @@ def _technique(confidence, harmonic, flatness, db, splash, linked, outgoing, sty
     core = 1 / (1 + (noise/knee)**style.quality_contrast)
 
     # Envelope motion uses dB differences, independent of microphone gain.
-    t = np.arange(len(db))*HOP
+    t = np.arange(len(db))*HOP_SECONDS
     if articulation:
         # Load the brush on a new rise and let the pigment drain on a fall.
         # Look about 90 ms back, without counting a clipped leading frame
@@ -147,6 +157,21 @@ def make_gestures(f: AcousticFeatures, style: Style = DEFAULT, first_id=0, previ
         f = replace(f, f0_hz=np.where(unpitched, np.nan, f.f0_hz), voiced=f.voiced & ~unpitched)
     pitch = clean_pitch(f)
     events = detect_events(f, pitch, unpitched)
+    return _paint(f, style, first_id, previous, next_start, events, pitch, unpitched)
+
+
+def paint_event(f, style, index, previous, following, event, trend, vibrato, unpitched):
+    """Map a completed Mono event using its existing contour and absolute frame bounds."""
+    local = Event(0, len(f.time_s), event.linked)
+    stroke, = _paint(f, style, index, previous, following.first * HOP_SECONDS if following else None,
+                     [local], None, unpitched, motion=(trend, vibrato),
+                     next_linked=bool(following and following.linked))
+    stroke.event = event
+    return stroke
+
+
+def _paint(f, style, first_id, previous, next_start, events, pitch, unpitched,
+           motion=None, next_linked=False):
     gestures = []
     for i, event in enumerate(events):
         region = event.region
@@ -160,7 +185,7 @@ def make_gestures(f: AcousticFeatures, style: Style = DEFAULT, first_id=0, previ
         following = f.time_s[events[i+1].first] if i+1 < len(events) else next_start
         before = start - previous if previous is not None else .25
         after = following - end if following is not None else .25
-        outgoing = i+1 < len(events) and events[i+1].linked
+        outgoing = events[i+1].linked if i+1 < len(events) else next_linked
         isolation = unit((before + after) / .23)
         dot = float((.30 + .70 * isolation) / (1 + (duration/style.dot_seconds)**4))
         if event.linked or outgoing:
@@ -205,16 +230,19 @@ def make_gestures(f: AcousticFeatures, style: Style = DEFAULT, first_id=0, previ
         technique = None
         if style.layers in VOICE_LAYERS:
             technique = _technique(confidence, harmonic, noisy, db, splash, event.linked, outgoing, style)
-        track = pitch[region].copy()
-        # A short exact octave at either edge is a common subharmonic lock.
-        if len(track) > 16:
-            for edge in (track, track[::-1]):
-                jumps = np.diff(edge[:8])
-                octave = np.flatnonzero(np.abs(np.abs(jumps)-12) < .65)
-                if len(octave):
-                    j = octave[0]
-                    edge[:j+1] += np.sign(jumps[j])*12
-        base, wiggle = separate_motion(track)
+        if motion is not None:
+            base, wiggle = motion
+        else:
+            track = pitch[region].copy()
+            # A short exact octave at either edge is a common subharmonic lock.
+            if len(track) > 16:
+                for edge in (track, track[::-1]):
+                    jumps = np.diff(edge[:8])
+                    octave = np.flatnonzero(np.abs(np.abs(jumps)-12) < .65)
+                    if len(octave):
+                        j = octave[0]
+                        edge[:j+1] += np.sign(jumps[j])*12
+            base, wiggle = separate_motion(track)
         displacement = style.vibrato_px * np.tanh(wiggle) * unit((confidence - .48)/.36)
         if white is None:
             rgb = colors(base, harmonic, centroid, style)

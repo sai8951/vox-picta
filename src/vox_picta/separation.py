@@ -9,7 +9,7 @@ from tempfile import TemporaryFile
 import numpy as np
 
 from .audio import AudioError
-from .resample import Resampler
+from sonivestigia.core import Resampler
 
 RATE = 44100
 # Keep the padded STFT inside one 512-frame inference, with shared context.

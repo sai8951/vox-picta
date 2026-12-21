@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 
 from synthesis import voice
-from vox_picta.browser_features import Analyzer
-from vox_picta.measurements import HOP_LENGTH, SAMPLE_RATE
+from sonivestigia.mono import Analyzer
+from sonivestigia.core import HOP_LENGTH, SAMPLE_RATE
 
 
 @pytest.mark.parametrize("rate", [16000, SAMPLE_RATE, 44100, 48000])

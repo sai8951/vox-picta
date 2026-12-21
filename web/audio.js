@@ -1,4 +1,4 @@
-const SAMPLE_RATE = 22_050; // Matches vox_picta.measurements.SAMPLE_RATE.
+const SAMPLE_RATE = 22_050; // Matches sonivestigia.core.SAMPLE_RATE.
 const FFMPEG_CORE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm/";
 
 export class LocalizedError extends Error {

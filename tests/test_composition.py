@@ -1,13 +1,13 @@
 import numpy as np
 
 from synthesis import voice, separated
-from vox_picta.browser_features import extract_browser_features
+from sonivestigia.mono import analyze
 from vox_picta.composition import compose
 from vox_picta.mapping import make_gestures
 
 
 def arrange(pcm):
-    return compose(make_gestures(extract_browser_features(pcm)))
+    return compose(make_gestures(analyze(pcm)))
 
 
 def test_iwa_accent_follows_the_note_across_different_registers():
@@ -15,7 +15,7 @@ def test_iwa_accent_follows_the_note_across_different_registers():
         neighbor = voice(.5, hz)
         gap = np.zeros(4400)
         pcm = np.concatenate([neighbor, gap, voice(.5, 220), gap, neighbor])
-        notes = make_gestures(extract_browser_features(pcm))
+        notes = make_gestures(analyze(pcm))
         # Keep brightness contrast constant while moving the surrounding notes.
         notes[0].brightness = notes[2].brightness = notes[1].brightness - .7
         middle = compose(notes).strokes[1]
@@ -78,7 +78,7 @@ def test_long_linked_phrases_stay_visible_at_edges():
 def test_seeded_scatter_preserves_events_and_time():
     from vox_picta.style import Style
 
-    gestures = make_gestures(extract_browser_features(separated(seconds=.1)))
+    gestures = make_gestures(analyze(separated(seconds=.1)))
     a = compose(gestures, Style(layout="sweep"))
     b = compose(gestures, Style(layout="sweep", scatter=0))
     repeat = compose(gestures, Style(layout="sweep"))

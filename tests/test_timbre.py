@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from synthesis import timbre, voice
-from vox_picta.browser_features import extract_browser_features
+from sonivestigia.mono import analyze
 from vox_picta.diagnostics import command
 from vox_picta.mapping import map_strokes
 from vox_picta.pipeline import Performance
@@ -15,7 +15,7 @@ from vox_picta.style import DEFAULT, VOICE_LAYERS, Style
 
 
 def load(pcm, layers):
-    stroke, = map_strokes(extract_browser_features(pcm), Style(layers=layers))
+    stroke, = map_strokes(analyze(pcm), Style(layers=layers))
     return stroke
 
 
@@ -63,7 +63,7 @@ def test_articulation_releases_sooner_and_does_not_erase_clear_sustains():
 @pytest.mark.parametrize("layers", VOICE_LAYERS)
 def test_commands_and_pixels_in_both_streaming_modes(layers, monkeypatch):
     pcm = np.r_[timbre(fade), np.zeros(5300), voice(.8, level=.42, rough=.59)]
-    features = extract_browser_features(pcm)
+    features = analyze(pcm)
     reference = map_strokes(features, Style(layers="impasto"))
     style = Style(layers=layers)
 

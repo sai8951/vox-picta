@@ -5,7 +5,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-const folder = "studio/browser/pages";
+const localMono = process.argv.includes("--local");
+const folder = localMono ? "build/mono/browser-fixtures" : "studio/browser/pages";
+const previewPath = localMono ? "build/mono/preview" : "build/preview";
+const releasePath = localMono ? "build/mono/site" : "dist";
 const root = "http://127.0.0.1:8775/preview/";
 const release = "http://127.0.0.1:8775/vox-picta/";
 const rate = 48000;
@@ -61,7 +64,7 @@ async function main() {
       const url = route.request().url();
       const base = url.startsWith(root) ? root : release;
       if (!url.startsWith(base)) return route.abort();
-      const directory = path.resolve(base === root ? "build/preview" : "dist");
+      const directory = path.resolve(base === root ? previewPath : releasePath);
       const relative = new URL(url).pathname.slice(new URL(base).pathname.length);
       const file = path.resolve(directory, relative || "index.html");
       if (!file.startsWith(directory+path.sep) || !fs.existsSync(file)) {

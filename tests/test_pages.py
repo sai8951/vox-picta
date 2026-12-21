@@ -33,6 +33,8 @@ def test_pages_excludes_preview_and_stale_files(tmp_path, monkeypatch):
             assert all(word not in text for word in ("debug", "inspector", "trace.json"))
     with ZipFile(public / "runtime/vox-picta.zip") as bundle:
         assert "vox_picta/diagnostics.py" not in bundle.namelist()
+        assert "sonivestigia/mono/stream.py" in bundle.namelist()
+        assert bundle.read("sonivestigia/LICENSE") == (public / "runtime/sonivestigia-LICENSE.txt").read_bytes()
 
     preview = tmp_path / "build/preview"
     assert (preview / "debug.js").exists()

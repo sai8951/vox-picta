@@ -452,6 +452,42 @@ conda run -n voxpicta python -m pytest -q
 
 </details>
 
+### Local Sonivestigia Mono trial
+
+This branch uses the local Sonivestigia 0.1.0.dev0 wheel. Build the wheel
+from the sibling checkout first. In the Vox Picta environment run
+
+```sh
+python -m pip wheel --no-deps ../sonivestigia -w build/wheels
+python -m pip install --no-deps --no-index --target build/mono-deps --upgrade build/wheels/sonivestigia-0.1.0.dev0-*.whl
+export PYTHONPATH="$PWD/build/mono-deps:$PWD/src"
+python scripts/build_pages.py --local
+python scripts/build_pages.py --local --preview
+python -m http.server 8765 --bind 127.0.0.1 --directory build/mono/site
+```
+
+Open [the local trial](http://127.0.0.1:8765/). Only the generated site is
+served. The runtime ZIP contains the Mono package and its MIT license.
+The regular dist directory and deployed site are unchanged. With Playwright
+and Chrome available, run `node tests/browser.cjs --local` in a second shell.
+
+All four modes use the public EventStream callbacks. Cool and pure include
+articulated unpitched events. Pitch keeps formants and breathy pitch detection
+with `include_unpitched=False`. Off disables whisper analysis entirely.
+Feature batches and contour parts are joined on the absolute frame clock.
+A stroke waits for its successor to determine spacing and legato. The app
+retains the current and preceding event data plus the painting commands.
+A long sustained stroke therefore requires memory proportional to its length.
+The stream exposes duration_s and silent. Debug runs request per-frame
+extrema with debug=True. Brush smoothing belongs to Vox Picta.
+Mono carries an already detected whisper across analysis windows so its
+tail can continue without qualifying as a new onset. The synthetic
+vowel-to-whisper regression requires identical event boundaries, drawing
+commands and PNG bytes for offline, single-push and split-push analysis.
+
+The Pages deployment workflow needs access to the wheel before merging
+this branch into main. No package publication is required for the local trial.
+
 ### Build and preview the browser edition
 
 <details>

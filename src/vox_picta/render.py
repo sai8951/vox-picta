@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from .composition import CANVAS_SIZE
 from .style import DEFAULT, VOICE_LAYERS
-from .events import smooth
+from .mapping import smooth
 
 PAPER_COLOR = (247, 242, 232)
 

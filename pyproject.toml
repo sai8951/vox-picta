@@ -9,6 +9,7 @@ description = "Render acoustic features of a vocal performance as a PNG."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "sonivestigia==0.1.0.dev0",
     "numpy>=2,<3",
     "Pillow>=12,<14",
     "PyYAML>=6,<7",

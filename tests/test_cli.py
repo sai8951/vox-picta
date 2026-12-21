@@ -10,7 +10,7 @@ from PIL import Image
 
 from vox_picta.cli import main
 from vox_picta.config import load_config
-from vox_picta.features import SAMPLE_RATE
+from sonivestigia.core import SAMPLE_RATE
 from vox_picta.render import CANVAS_SIZE, PAPER_COLOR
 
 

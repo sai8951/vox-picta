@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 
 from synthesis import separated, vibrato, voice
-from vox_picta.browser_features import extract_browser_features as extract
-from vox_picta.events import clean_pitch, detect_events, separate_motion
+from sonivestigia.mono import analyze as extract
+from sonivestigia.mono import clean_pitch, detect_events, separate_motion
 
 
 @pytest.mark.parametrize("pitch", [110, 440, vibrato(4, 110), vibrato(8, 125),

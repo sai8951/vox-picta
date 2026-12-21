@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from synthesis import voice
-from vox_picta.browser_features import extract_browser_features
+from sonivestigia.mono import analyze
 from vox_picta.composition import compose
 from vox_picta.mapping import make_gestures
 from vox_picta.render import _deposit, render_image
@@ -27,7 +27,7 @@ def example():
 @pytest.mark.parametrize("layout", ["phrase", "field"])
 def test_acoustic_layout_preserves_local_commands_and_is_continuous(layout):
     style = Style(layout=layout)
-    features = extract_browser_features(example())
+    features = analyze(example())
     gestures = make_gestures(features, style)
     original = compose(make_gestures(features))
     result = compose(gestures, style)
@@ -62,7 +62,7 @@ def test_legato_and_glissando_within_new_paths(layout):
     pcm = np.r_[voice(2, lambda t: 220*2**(np.floor(2*t)/5)), np.zeros(5400),
                 voice(2, lambda t: 120*2**t), np.zeros(4800), voice(2, lambda t: 480*2**-t)]
     style = Style(layout=layout)
-    comp = compose(make_gestures(extract_browser_features(pcm), style), style)
+    comp = compose(make_gestures(analyze(pcm), style), style)
     assert len(comp.strokes) == 6
     for a,b in zip(comp.strokes[:3], comp.strokes[1:4]):
         np.testing.assert_array_equal(a.xy[-1], b.xy[0])
@@ -90,7 +90,7 @@ def test_pigment_batches_spray_and_order(monkeypatch, layers):
     import vox_picta.render as renderer
     style = Style(layers=layers, layout="field")
     pcm = np.r_[example(), voice(.6, level=.45, rough=.6)]
-    comp = compose(make_gestures(extract_browser_features(pcm), style), style)
+    comp = compose(make_gestures(analyze(pcm), style), style)
     assert len(comp.strokes[-1].drops)
 
     def encode(notes):
@@ -111,7 +111,7 @@ def test_quiet_background_does_not_rearrange_the_score(layout):
     style = Style(layout=layout)
 
     def paths(signal):
-        features = extract_browser_features(signal)
+        features = analyze(signal)
         return compose(make_gestures(features, style), style).strokes
 
     for a, b in zip(paths(pcm), paths(pcm+noise), strict=True):

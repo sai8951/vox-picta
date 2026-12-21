@@ -1,78 +1,101 @@
 """One session per performance. Finalize closed phrases while capture continues."""
 
-from dataclasses import replace
+from collections import deque
+from dataclasses import fields
 from time import perf_counter
 
 import numpy as np
 
-from .browser_features import Analyzer, measurements
+from sonivestigia.core import HOP_SECONDS
+from sonivestigia.mono import AcousticFeatures, EventStream
+
 from .composition import compose
-from .events import HOP, WHISPER_GAP, whisper_candidates
-from .mapping import make_gestures
-from .measurements import SAMPLE_RATE
+from .mapping import paint_event
 from .style import DEFAULT
 
 
 class Performance:
     def __init__(self, rate, debug=False, style=DEFAULT, *, retain_features=True):
         self.style = style
-        # Rendering needs only unresolved phrases. Analysis clients and traces
-        # can still request the complete feature grid.
-        self.analyzer = Analyzer(rate, debug, self._frames, retain_features=debug or retain_features,
-                                 whisper=style.whisper is not None)
+        self.recent = deque()
+        self.parts = []
+        self.waiting = None
+        self.trace = [] if debug or retain_features else None
+        self.stream = EventStream(
+            self._event, rate=rate, debug=debug, whisper=style.whisper is not None,
+            include_unpitched=style.paint_white,
+            on_features=self._features, on_contour=self._contour,
+        )
         self.timings = dict(analysis=0., gestures=0.)
         self.pending = []
         self.gestures = []
-        self.offset = self.frames = self.last_voice = 0
 
     def push(self, pcm):
         start = perf_counter()
-        self.analyzer.push(pcm)
+        self.stream.push(pcm)
         self.timings["analysis"] += perf_counter()-start
 
-    def _frames(self, block):
-        active = block[8].astype(bool)
-        if self.style.paint_white:
-            active |= whisper_candidates(block[1], block[6], block[7], block[9], block[10])
-        voiced = np.flatnonzero(active) + self.frames
-        # Allow the detector to examine both sides of a possible breath gap.
-        # An upcoming attack also informs the preceding dot profile.
-        if len(voiced):
-            gaps = np.diff(voiced, prepend=self.last_voice-1)
-            cuts = np.flatnonzero(gaps > (WHISPER_GAP if self.style.whisper is not None else 7))
-            if len(cuts) and self.frames-self.offset >= 96:
-                stop = int(voiced[cuts[-1]])
-                n = stop-self.frames
-                self.pending.append(block[:, :n])
-                self.frames = stop
-                self.last_voice = stop
-                self._flush(stop*HOP, next_start=stop*HOP)
-                block = block[:, n:]
-            self.last_voice = int(voiced[-1])+1
-        self.pending.append(block)
-        self.frames += block.shape[1]
-        if self.frames-self.last_voice >= 22:
-            self._flush(self.frames*HOP)
+    def _features(self, first, batch):
+        # Discard batches older than Mono's unresolved window. Contours
+        # already hold the feature slices needed by the current stroke.
+        cutoff = first - self.stream.buffered_frames
+        while self.recent and self.recent[0][1] <= cutoff:
+            self.recent.popleft()
+        end = first + len(batch.time_s)
+        self.recent.append((first, end, batch))
+        if self.trace is not None:
+            self.trace.append(batch)
 
-    def _flush(self, end, next_start=None):
-        if not self.pending:
+    def _contour(self, part):
+        stop = part.first + len(part.pitch)
+        for first, end, batch in self.recent:
+            if first < stop and end > part.first:
+                region = slice(max(0, part.first-first), min(end, stop)-first)
+                self.pending.append((batch, region))
+        self.parts.append(part)
+
+    def _event(self, event):
+        # The next event determines the preceding stroke's release and dot size.
+        self._paint_waiting(event)
+        self.waiting = (event, self.pending, self.parts)
+        self.pending, self.parts = [], []
+
+    def _paint_waiting(self, following=None):
+        if self.waiting is None:
             return
         start = perf_counter()
-        if self.last_voice > self.offset:
-            f = measurements(np.concatenate(self.pending, axis=1), self.offset, end,
-                             whisper=self.style.whisper is not None)
-            previous = self.gestures[-1].end if self.gestures else None
-            for s in make_gestures(f, self.style, len(self.gestures), previous, next_start):
-                s.event = replace(s.event, first=s.event.first+self.offset, stop=s.event.stop+self.offset)
-                self.gestures.append(s)
-        self.offset = self.frames
-        self.pending.clear()
+        event, batches, parts = self.waiting
+        self.waiting = None
+        end = min(event.stop * HOP_SECONDS, self.stream.duration_s)
+        columns = {key: np.concatenate([getattr(b, key)[r] for b, r in batches])
+                   for key in ("time_s", "rms", "confidence", "harmonic", "spectral_centroid_hz",
+                               "flatness", "f1_hz", "f2_hz", "f0_hz")
+                   if getattr(batches[0][0], key) is not None}
+        f = AcousticFeatures(duration_s=end, **columns)
+        motion = [np.concatenate([getattr(part, key) for part in parts])
+                  for key in ("trend", "vibrato", "unpitched")]
+        if len(f.time_s) != event.stop-event.first or len(motion[0]) != len(f.time_s):
+            raise RuntimeError("Incomplete event on the Mono frame clock")
+        previous = self.gestures[-1].end if self.gestures else None
+        stroke = paint_event(f, self.style, len(self.gestures), previous, following, event, *motion)
+        self.gestures.append(stroke)
         self.timings["gestures"] += perf_counter()-start
+
+    def _finish_stream(self):
+        self.stream.finish()
+        self._paint_waiting()
+        self.recent.clear()
+        if self.trace is None:
+            return None
+        arrays = {field.name: np.concatenate([getattr(b, field.name) for b in self.trace])
+                  for field in fields(AcousticFeatures)
+                  if isinstance(getattr(self.trace[0], field.name), np.ndarray)}
+        self.trace.clear()
+        return AcousticFeatures(duration_s=self.stream.duration_s, **arrays)
 
     def finish(self):
         start = perf_counter()
-        features = self.analyzer.finish()
-        self._flush(self.analyzer.count / SAMPLE_RATE)
+        features = self._finish_stream()
         self.timings["analysis"] += perf_counter()-start-self.timings["gestures"]
         start = perf_counter()
         result = compose(self.gestures, self.style)

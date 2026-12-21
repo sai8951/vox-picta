@@ -3,8 +3,7 @@
 import numpy as np
 
 from .audio import Audio, AudioError
-from .browser_features import Analyzer
-from .measurements import HOP_LENGTH, SAMPLE_RATE, AcousticFeatures
+from sonivestigia.mono import AcousticFeatures, Analyzer
 
 
 def extract_features(audio: Audio, *, whisper=False) -> AcousticFeatures:

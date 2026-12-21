@@ -2,13 +2,13 @@ import numpy as np
 import pytest
 
 from synthesis import separated, vibrato, voice
-from vox_picta.browser_features import extract_browser_features
+from sonivestigia.mono import analyze
 from vox_picta.mapping import colors, make_gestures
 from vox_picta.style import Style
 
 
 def single(*args, **kwargs):
-    stroke, = make_gestures(extract_browser_features(voice(*args, **kwargs)))
+    stroke, = make_gestures(analyze(voice(*args, **kwargs)))
     return stroke
 
 
@@ -50,7 +50,7 @@ def test_late_vibrato():
 
 
 def test_staccato_and_splash():
-    dots = make_gestures(extract_browser_features(separated(seconds=.09)))
+    dots = make_gestures(analyze(separated(seconds=.09)))
     assert len(dots) == 3 and min(d.dot for d in dots) > .85
     assert single(.13).dot > single(.18).dot > single(.25).dot
     assert not len(single(level=.6).drops)

@@ -4,6 +4,7 @@ import argparse
 import gzip
 import hashlib
 import json
+from importlib.metadata import distribution
 import shutil
 import tarfile
 from concurrent.futures import ThreadPoolExecutor
@@ -30,7 +31,7 @@ PYODIDE_FILES = (
 FFMPEG_VERSION = "0.12.15"
 FFMPEG_URL = f"https://registry.npmjs.org/@ffmpeg/ffmpeg/-/ffmpeg-{FFMPEG_VERSION}.tgz"
 FFMPEG_LICENSE = "https://raw.githubusercontent.com/ffmpegwasm/ffmpeg.wasm/v12.15/LICENSE"
-BROWSER_MODULES = ("__init__", "measurements", "browser_features", "resample", "events", "mapping",
+BROWSER_MODULES = ("__init__", "mapping",
                    "style", "composition", "pipeline", "render")
 
 
@@ -113,7 +114,19 @@ def bundle_site(output: Path, preview: bool) -> None:
         shutil.copyfile(web / "edition.js", output / "edition.js")
     build_pyodide(output)
     build_ffmpeg_wrapper(output)
+    mono = distribution("sonivestigia")
+    if mono.version != "0.1.0.dev0":
+        raise RuntimeError(f"Expected Sonivestigia 0.1.0.dev0, got {mono.version}")
+    files = {str(f): f for f in mono.files or ()}
+    if "sonivestigia/mono/stream.py" not in files:
+        raise RuntimeError("Install the Sonivestigia wheel (not editable) before building")
+    license_file = next(f for name, f in files.items() if name.endswith(".dist-info/licenses/LICENSE"))
+    shutil.copyfile(license_file.locate(), output / "runtime" / "sonivestigia-LICENSE.txt")
     with ZipFile(output / "runtime" / "vox-picta.zip", "w", ZIP_DEFLATED) as bundle:
+        for name, file in files.items():
+            if name.startswith("sonivestigia/") and name.endswith(".py"):
+                bundle.write(file.locate(), arcname=name)
+        bundle.write(license_file.locate(), arcname="sonivestigia/LICENSE")
         for module in modules:
             name = f"vox_picta/{module}.py"
             bundle.write(ROOT / "src" / name, arcname=name)
@@ -123,8 +136,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview", action="store_true",
                         help="Include the local inspector in build/preview only")
+    parser.add_argument("--local", action="store_true", help="Build in build/mono without touching dist")
     args = parser.parse_args()
     target = ROOT / "build" / "preview" if args.preview else ROOT / "dist"
+    if args.local:
+        target = ROOT / "build" / "mono" / ("preview" if args.preview else "site")
     target.parent.mkdir(parents=True, exist_ok=True)
     # Never merge a public build with older files or a developer preview.
     with TemporaryDirectory(dir=target.parent) as temp:

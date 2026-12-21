@@ -80,7 +80,7 @@ async function processMessage(data) {
     self.postMessage({ type: "ack" });
   } else if (data.type === "finish") {
     self.postMessage({ status: "painting" });
-    const silent = runtime.runPython("session.analyzer.silent");
+    const silent = runtime.runPython("session.stream.silent");
     const result = finishSession(runtime, take);
     runtime.runPython("del session");
     const png = result.voiced ? take(runtime, "/artwork.png") : null;

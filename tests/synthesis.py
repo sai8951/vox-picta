@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from vox_picta.measurements import SAMPLE_RATE
+from sonivestigia.core import SAMPLE_RATE
 
 
 def voice(seconds=1, hz=220, level=0.2, rough=0, rate=SAMPLE_RATE, sine=False):

@@ -5,7 +5,8 @@ import pytest
 import soundfile as sf
 
 from vox_picta.audio import Audio, AudioError, load_audio
-from vox_picta.features import HOP_LENGTH, SAMPLE_RATE, extract_features
+from sonivestigia.core import HOP_LENGTH, SAMPLE_RATE
+from vox_picta.features import extract_features
 
 
 def test_stereo_wav_has_aligned_features_and_missing_f0_in_pause(tmp_path: Path) -> None:
