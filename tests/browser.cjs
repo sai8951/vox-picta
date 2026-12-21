@@ -63,7 +63,13 @@ async function main() {
     await page.context().route("**/*", route => {
       const url = route.request().url();
       const base = url.startsWith(root) ? root : release;
-      if (!url.startsWith(base)) return route.abort();
+      if (!url.startsWith(base)) {
+        const host = new URL(url).hostname;
+        if (/(^|\.)(pypi\.org|pythonhosted\.org)$/.test(host)) {
+          errors.push(`Unexpected runtime package request to ${host}`);
+        }
+        return route.abort();
+      }
       const directory = path.resolve(base === root ? previewPath : releasePath);
       const relative = new URL(url).pathname.slice(new URL(base).pathname.length);
       const file = path.resolve(directory, relative || "index.html");

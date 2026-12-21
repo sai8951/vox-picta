@@ -61,9 +61,22 @@ cd path/to/vox-picta
 conda env create --file environment.yml
 conda activate voxpicta
 python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
 ```
 
-If you already have a `voxpicta` environment without PyYAML, run `conda install -n voxpicta -c conda-forge pyyaml`.
+Conda runs pip to install `sonivestigia==0.1.0` from PyPI during environment creation. For an existing environment, clear any old `PYTHONPATH` override for `build/mono-deps`, run `conda env update -n voxpicta -f environment.yml` and repeat the editable install and check above.
+
+Alternatively, with Python 3.13 and FFmpeg on your PATH, run the following from the repository root in a fresh shell.
+
+```sh
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install '.[test]'
+python -m pip check
+python -m pytest -q
+```
+
+Use the activated environment directly in place of the Conda commands below.
 
 #### Microphone setup
 
@@ -73,7 +86,7 @@ For microphone input with either method, install the recording dependency once. 
 conda install -n voxpicta --override-channels -c conda-forge 'python-sounddevice>=0.5,<0.6'
 ```
 
-Grant microphone access if prompted. The CLI normally analyzes audio as you record.
+In a venv, use `python -m pip install 'sounddevice>=0.5,<0.6'` instead. Grant microphone access if prompted. The CLI normally analyzes audio as you record.
 
 ### Supported input file extensions
 
@@ -452,24 +465,7 @@ conda run -n voxpicta python -m pytest -q
 
 </details>
 
-### Local Sonivestigia Mono trial
-
-This branch uses the local Sonivestigia 0.1.0.dev0 wheel. Build the wheel
-from the sibling checkout first. In the Vox Picta environment run
-
-```sh
-python -m pip wheel --no-deps ../sonivestigia -w build/wheels
-python -m pip install --no-deps --no-index --target build/mono-deps --upgrade build/wheels/sonivestigia-0.1.0.dev0-*.whl
-export PYTHONPATH="$PWD/build/mono-deps:$PWD/src"
-python scripts/build_pages.py --local
-python scripts/build_pages.py --local --preview
-python -m http.server 8765 --bind 127.0.0.1 --directory build/mono/site
-```
-
-Open [the local trial](http://127.0.0.1:8765/). Only the generated site is
-served. The runtime ZIP contains the Mono package and its MIT license.
-The regular dist directory and deployed site are unchanged. With Playwright
-and Chrome available, run `node tests/browser.cjs --local` in a second shell.
+### Sonivestigia Mono 0.1.0
 
 All four modes use the public EventStream callbacks. Cool and pure include
 articulated unpitched events. Pitch keeps formants and breathy pitch detection
@@ -485,13 +481,14 @@ tail can continue without qualifying as a new onset. The synthetic
 vowel-to-whisper regression requires identical event boundaries, drawing
 commands and PNG bytes for offline, single-push and split-push analysis.
 
-The Pages deployment workflow needs access to the wheel before merging
-this branch into main. No package publication is required for the local trial.
-
 ### Build and preview the browser edition
 
 <details>
 <summary>Build the app and open the developer inspector</summary>
+
+Use the CLI environment above or a separate Python 3.13 virtual environment with `python -m pip install --only-binary=:all: --no-deps sonivestigia==0.1.0` for a browser-only build. In a virtual environment omit the `conda run` prefix and its options.
+
+The Pages workflow installs the same PyPI wheel at build time. The builder copies its Python modules and MIT license into `runtime/vox-picta.zip`. Pyodide loads the ZIP and its own bundled NumPy from the site. No runtime PyPI access or sibling checkout is needed.
 
 Build the site before serving it. The first build downloads runtime dependencies and bundles them with the app in `dist/`.
 
@@ -509,6 +506,8 @@ For a local inspection of the vocal events and their brush commands, build the s
 conda run -n voxpicta python scripts/build_pages.py --preview
 conda run --no-capture-output -n voxpicta python -m http.server 8001 --bind 127.0.0.1 --directory build/preview
 ```
+
+With both builds available, Node.js, Playwright and Google Chrome installed, run `node tests/browser.cjs` from the repository root. The test serves local files in memory and blocks external requests.
 
 Open [the inspector with browser painting settings](http://127.0.0.1:8001/?debug&whisper=1). In the CLI, add `--debug-json outputs/trace.json` to write a new trace file alongside a painting.
 

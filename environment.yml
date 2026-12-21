@@ -12,3 +12,5 @@ dependencies:
   - pytest>=8,<10
   - setuptools>=77
   - pip
+  - pip:
+      - sonivestigia==0.1.0
