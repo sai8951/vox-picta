@@ -115,8 +115,8 @@ def bundle_site(output: Path, preview: bool) -> None:
     build_pyodide(output)
     build_ffmpeg_wrapper(output)
     mono = distribution("sonivestigia")
-    if mono.version != "0.1.0":
-        raise RuntimeError(f"Expected Sonivestigia 0.1.0, got {mono.version}")
+    if mono.version != "0.2.0":
+        raise RuntimeError(f"Expected Sonivestigia 0.2.0, got {mono.version}")
     files = {str(f): f for f in mono.files or ()}
     if "sonivestigia/mono/stream.py" not in files:
         raise RuntimeError("Install the Sonivestigia wheel (not editable) before building")

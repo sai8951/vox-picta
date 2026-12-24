@@ -13,4 +13,4 @@ dependencies:
   - setuptools>=77
   - pip
   - pip:
-      - sonivestigia==0.1.0
+      - sonivestigia==0.2.0

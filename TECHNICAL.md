@@ -64,7 +64,7 @@ python -m pip install --no-index --no-deps --no-build-isolation -e .
 python -m pip check
 ```
 
-Conda runs pip to install `sonivestigia==0.1.0` from PyPI during environment creation. For an existing environment, clear any old `PYTHONPATH` override for `build/mono-deps`, run `conda env update -n voxpicta -f environment.yml` and repeat the editable install and check above.
+Conda runs pip to install `sonivestigia==0.2.0` from PyPI during environment creation. For an existing environment, clear any old `PYTHONPATH` override for `build/mono-deps`, run `conda env update -n voxpicta -f environment.yml` and repeat the editable install and check above.
 
 Alternatively, with Python 3.13 and FFmpeg on your PATH, run the following from the repository root in a fresh shell.
 
@@ -465,7 +465,7 @@ conda run -n voxpicta python -m pytest -q
 
 </details>
 
-### Sonivestigia Mono 0.1.0
+### Sonivestigia Mono 0.2.0
 
 All four modes use the public EventStream callbacks. Cool and pure include
 articulated unpitched events. Pitch keeps formants and breathy pitch detection
@@ -486,7 +486,7 @@ commands and PNG bytes for offline, single-push and split-push analysis.
 <details>
 <summary>Build the app and open the developer inspector</summary>
 
-Use the CLI environment above or a separate Python 3.13 virtual environment with `python -m pip install --only-binary=:all: --no-deps sonivestigia==0.1.0` for a browser-only build. In a virtual environment omit the `conda run` prefix and its options.
+Use the CLI environment above or a separate Python 3.13 virtual environment with `python -m pip install --only-binary=:all: --no-deps sonivestigia==0.2.0` for a browser-only build. In a virtual environment omit the `conda run` prefix and its options.
 
 The Pages workflow installs the same PyPI wheel at build time. The builder copies its Python modules and MIT license into `runtime/vox-picta.zip`. Pyodide loads the ZIP and its own bundled NumPy from the site. No runtime PyPI access or sibling checkout is needed.
 

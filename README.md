@@ -322,7 +322,7 @@ Wanna go beyond the browser? Explore the engine, run Vox Picta locally, and unlo
 
 **[Explore the technical documentation →](TECHNICAL.md)**
 
-This branch uses [Sonivestigia Mono 0.1.0](https://pypi.org/project/sonivestigia/0.1.0/) for streaming vocal analysis. [Set up the CLI](TECHNICAL.md#set-up-the-python-environment) or [build the browser edition](TECHNICAL.md#build-and-preview-the-browser-edition). The browser loads the bundled analysis code from the site without contacting PyPI.
+Vox Picta uses [Sonivestigia Mono 0.2.0](https://pypi.org/project/sonivestigia/0.2.0/) for streaming vocal analysis. [Set up the CLI](TECHNICAL.md#set-up-the-python-environment) or [build the browser edition](TECHNICAL.md#build-and-preview-the-browser-edition). The browser loads the bundled analysis code from the site without contacting PyPI.
 
 The browser and the [example YAML](config/cli_config_example.yaml) both use `timbre` layering. As your voice changes, the brush moves between thick pigment and translucent washes.
 
