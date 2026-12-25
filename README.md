@@ -351,26 +351,26 @@ The browser and the [example YAML](config/cli_config_example.yaml) both use `tim
 
 | Date | Milestone |
 | --- | --- |
-| 2026-08-12 | Initial concept documented in a private GitHub repository |
-| 2026-12-12 | Development resumed |
-| 2026-12-14 | Working browser prototype with microphone recording and PNG generation |
-| 2026-12-15 | Unified browser and CLI analysis, streamed audio in blocks, and reduced memory use for longer performances |
-| 2026-12-15 | Introduced one gesture per vocal event, pitch-driven color and motion, staccato dots, shout splashes, and phrase-based composition |
-| 2026-12-15 | Added timbre-sensitive layering, formant-assisted whisper detection, white pigment with a blue-gray bleed, and editable artwork titles in the browser |
-| 2026-12-15 | Added optional Spleeter vocal separation to the local CLI |
-| 2026-12-16 | Refined the *iwa-enogu* palette with finer color transitions from C3 to F5 while keeping pigments tied to absolute pitch |
-| 2026-12-16 | Added reusable YAML settings, microphone recording until Enter is pressed, and automatic file numbering to the local CLI |
-| 2026-12-16 | Introduced experimental underpainting in the local CLI, turning separated accompaniment into translucent washes beneath the singer’s brushstrokes |
-| 2026-12-16 | Illustrated the three painting modes with [the same performance of *Happy Birthday*](TECHNICAL.md#happy-birthday-three-ways) in the new technical guide |
-| 2026-12-16 | Added automatic detection of the local Spleeter environment and model, with setup guidance before recording if either is missing |
-| 2026-12-16 | Added microphone start and stop messages to the CLI and separate error messages for rendering, PNG saving, and JSON trace saving |
-| 2026-12-16 | Expanded `hue` and `mineral` from 7 to 17 reference colors each, concentrating color changes between C3 and F5 while preserving absolute pitch mapping |
-| 2026-12-16 | Added a [guide to all 19 painting style options](TECHNICAL.md#painting-style-settings) and navigation links in both guides |
-| 2026-12-16 | Added artwork sharing and links to the public site in the browser |
-| 2026-12-17 | Added full-resolution saving for original and captioned PNGs, image sharing through the device share sheet, and editable X drafts with the artwork title |
-| 2026-12-17 | Added permanent links below the preview to share Vox Picta on X, Facebook, or LINE and copy the site URL |
-| 2026-12-23 | Released [Sonivestigia 0.2.0](https://pypi.org/project/sonivestigia/0.2.0/) on PyPI, extending the acoustic analysis library beyond vocal analysis with the introduction of Omnia |
-| 2026-12-24 | Migrated the production browser application and CLI to Sonivestigia Mono 0.2.0, passing all 157 Python regression tests and the browser regression suite |
+| 2026.08.12 | Initial concept documented in a private GitHub repository |
+| 2026.12.12 | Development resumed |
+| 2026.12.14 | Working browser prototype with microphone recording and PNG generation |
+| 2026.12.15 | Unified browser and CLI analysis, streamed audio in blocks, and reduced memory use for longer performances |
+| 2026.12.15 | Introduced one gesture per vocal event, pitch-driven color and motion, staccato dots, shout splashes, and phrase-based composition |
+| 2026.12.15 | Added timbre-sensitive layering, formant-assisted whisper detection, white pigment with a blue-gray bleed, and editable artwork titles in the browser |
+| 2026.12.15 | Added optional Spleeter vocal separation to the local CLI |
+| 2026.12.16 | Refined the *iwa-enogu* palette with finer color transitions from C3 to F5 while keeping pigments tied to absolute pitch |
+| 2026.12.16 | Added reusable YAML settings, microphone recording until Enter is pressed, and automatic file numbering to the local CLI |
+| 2026.12.16 | Introduced experimental underpainting in the local CLI, turning separated accompaniment into translucent washes beneath the singer’s brushstrokes |
+| 2026.12.16 | Illustrated the three painting modes with [the same performance of *Happy Birthday*](TECHNICAL.md#happy-birthday-three-ways) in the new technical guide |
+| 2026.12.16 | Added automatic detection of the local Spleeter environment and model, with setup guidance before recording if either is missing |
+| 2026.12.16 | Added microphone start and stop messages to the CLI and separate error messages for rendering, PNG saving, and JSON trace saving |
+| 2026.12.16 | Expanded `hue` and `mineral` from 7 to 17 reference colors each, concentrating color changes between C3 and F5 while preserving absolute pitch mapping |
+| 2026.12.16 | Added a [guide to all 19 painting style options](TECHNICAL.md#painting-style-settings) and navigation links in both guides |
+| 2026.12.16 | Added artwork sharing and links to the public site in the browser |
+| 2026.12.17 | Added full-resolution saving for original and captioned PNGs, image sharing through the device share sheet, and editable X drafts with the artwork title |
+| 2026.12.17 | Added permanent links below the preview to share Vox Picta on X, Facebook, or LINE and copy the site URL |
+| 2026.12.23 | Released [Sonivestigia 0.2.0](https://pypi.org/project/sonivestigia/0.2.0/) on PyPI, extending the acoustic analysis library beyond vocal analysis with the introduction of Omnia |
+| 2026.12.24 | Migrated the production browser application and CLI to Sonivestigia Mono 0.2.0, passing all 157 Python regression tests and the browser regression suite |
 
 The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
 
