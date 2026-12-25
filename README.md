@@ -369,6 +369,7 @@ The browser and the [example YAML](config/cli_config_example.yaml) both use `tim
 | 2026.12.16 | Added artwork sharing and links to the public site in the browser |
 | 2026.12.17 | Added full-resolution saving for original and captioned PNGs, image sharing through the device share sheet, and editable X drafts with the artwork title |
 | 2026.12.17 | Added permanent links below the preview to share Vox Picta on X, Facebook, or LINE and copy the site URL |
+| 2026.12.21 | Released [Sonivestigia 0.1.0](https://pypi.org/project/sonivestigia/0.1.0/) on PyPI, extracting Vox Picta's acoustic analysis engine into an independent open-source Python library with Core and Mono |
 | 2026.12.23 | Released [Sonivestigia 0.2.0](https://pypi.org/project/sonivestigia/0.2.0/) on PyPI, extending the acoustic analysis library beyond vocal analysis with the introduction of Omnia |
 | 2026.12.24 | Migrated the production browser application and CLI to Sonivestigia Mono 0.2.0, passing all 157 Python regression tests and the browser regression suite |
 
