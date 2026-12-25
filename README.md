@@ -10,7 +10,9 @@
 
 *Happy Birthday, Vox Picta! — Generated from the creator's own singing voice.*
 
-**[🎤 Try Vox Picta](https://sai8951.github.io/vox-picta/)**
+**[🎤 Try Vox Picta 🎨](https://sai8951.github.io/vox-picta/)**
+
+*Powered by [Sonivestigia](https://github.com/sai8951/sonivestigia) — an open-source acoustic analysis engine born from Vox Picta.*
 
 *Concept initiated: August 12, 2026*  
 *Development resumed: December 12, 2026*
@@ -241,6 +243,8 @@ A single performance, translated across sound, computation, motion, and matter.
 - [x] Microphone recording
 - [x] English and Japanese interfaces
 - [x] Shared streaming analysis for the browser and CLI, with lower memory use for long performances
+- [x] Extraction of the acoustic analysis engine into an independent open-source Python library, [Sonivestigia](https://github.com/sai8951/sonivestigia)
+- [x] Integration of Sonivestigia Mono as the shared production engine for the browser and CLI
 - [x] One gesture per detected vocal event, including dots and splashes
 - [x] Pitch contours, vibrato, timbre-sensitive layering, and unpitched whispers
 - [x] Deterministic composition guided by phrasing and dynamics
@@ -322,7 +326,13 @@ Wanna go beyond the browser? Explore the engine, run Vox Picta locally, and unlo
 
 **[Explore the technical documentation →](TECHNICAL.md)**
 
-Vox Picta uses [Sonivestigia Mono 0.2.0](https://pypi.org/project/sonivestigia/0.2.0/) for streaming vocal analysis. [Set up the CLI](TECHNICAL.md#set-up-the-python-environment) or [build the browser edition](TECHNICAL.md#build-and-preview-the-browser-edition). The browser loads the bundled analysis code from the site without contacting PyPI.
+Vox Picta's acoustic analysis engine has evolved into an independent open-source Python library: **[Sonivestigia](https://github.com/sai8951/sonivestigia)**.
+
+Both the browser and CLI use [Sonivestigia Mono 0.2.0](https://pypi.org/project/sonivestigia/0.2.0/) for deterministic streaming vocal analysis. Sonivestigia is responsible for acoustic measurements, while Vox Picta translates those measurements into artistic gestures, composition, and painting.
+
+The browser loads the bundled analysis code from the site and runs it locally through Pyodide, without contacting PyPI or uploading audio.
+
+[Set up the CLI](TECHNICAL.md#set-up-the-python-environment) or [build the browser edition](TECHNICAL.md#build-and-preview-the-browser-edition).
 
 The browser and the [example YAML](config/cli_config_example.yaml) both use `timbre` layering. As your voice changes, the brush moves between thick pigment and translucent washes.
 
@@ -359,6 +369,8 @@ The browser and the [example YAML](config/cli_config_example.yaml) both use `tim
 | 2026-12-16 | Added artwork sharing and links to the public site in the browser |
 | 2026-12-17 | Added full-resolution saving for original and captioned PNGs, image sharing through the device share sheet, and editable X drafts with the artwork title |
 | 2026-12-17 | Added permanent links below the preview to share Vox Picta on X, Facebook, or LINE and copy the site URL |
+| 2026-12-23 | Released [Sonivestigia 0.2.0](https://pypi.org/project/sonivestigia/0.2.0/) on PyPI, extending the acoustic analysis library beyond vocal analysis with the introduction of Omnia |
+| 2026-12-24 | Migrated the production browser application and CLI to Sonivestigia Mono 0.2.0, passing all 157 Python regression tests and the browser regression suite |
 
 The original concept was documented before implementation began. Its development history is preserved in the repository's Git history.
 

@@ -13,6 +13,13 @@
 - [Painting Style Settings](#painting-style-settings)
   - [Layout](#layout) · [Palette](#palette) · [Layers](#layers) · [Whisper](#whisper)
 - [Optional Vocal Source Separation](#optional-vocal-source-separation)
+- [Development and Validation](#development-and-validation)
+  - [Run tests](#run-tests)
+  - [Sonivestigia Mono 0.2.0](#sonivestigia-mono-020)
+- [Browser Edition](#browser-edition)
+  - [Build and preview the browser edition](#build-and-preview-the-browser-edition)
+  - [Browser regression testing](#browser-regression-testing)
+  - [Deploy to GitHub Pages](#deploy-to-github-pages)
 - [Technical References](#technical-references)
 
 ---
@@ -62,6 +69,7 @@ conda env create --file environment.yml
 conda activate voxpicta
 python -m pip install --no-index --no-deps --no-build-isolation -e .
 python -m pip check
+python -m pytest -q
 ```
 
 Conda runs pip to install `sonivestigia==0.2.0` from PyPI during environment creation. For an existing environment, clear any old `PYTHONPATH` override for `build/mono-deps`, run `conda env update -n voxpicta -f environment.yml` and repeat the editable install and check above.
@@ -205,7 +213,11 @@ vox-picta --until-enter outputs/live.png
 
 <p align="right"><a href="#top">↑ Back to Top</a></p>
 
-### Painting Style Settings
+---
+
+<a name="painting-style-settings"></a>
+
+## 🎨 Painting Style Settings
 
 The browser uses the four settings below. To try a different style locally, edit these lines in `config/cli_config.yaml`. Each line is a top-level YAML key.
 
@@ -217,7 +229,7 @@ layers: timbre
 whisper: cool
 ```
 
-#### Layout
+### Layout
 
 **Where do the marks go?** Choose how the painting uses the space on the page. With just one or two notes, several layouts can look alike. Try a recording with several phrases and pauses to see the difference.
 
@@ -229,7 +241,7 @@ whisper: cool
 | `spiral` | Marks travel around the center at a changing distance, forming loose loops. Higher notes pull the path upward. |
 | `current` | The path weaves from side to side while rising and falling at a different rate. Longer passages can cross back over earlier ones. |
 
-#### Palette
+### Palette
 
 **What color is a note?** All three palettes use absolute pitch. A given note starts from the same base color across songs within a palette. Voice quality can still change how bright that color looks.
 
@@ -252,7 +264,7 @@ The [same solo recording](web/assets/Happy_Birthday_Vox-Picta.m4a) produced the 
 | [![Blue and turquoise strokes with a golden accent.](docs/images/happy-birthday-iwa.png)](docs/images/happy-birthday-iwa.png) | [![Deep blue strokes shifting through cyan to bright green.](docs/images/happy-birthday-hue.png)](docs/images/happy-birthday-hue.png) | [![Blue and teal strokes with a moss-green accent.](docs/images/happy-birthday-mineral.png)](docs/images/happy-birthday-mineral.png) |
 | *A golden stroke stands out against cool blues.* | *The same stroke turns bright green above the cyan.* | *Moss green sits above softer shades of teal.* |
 
-#### Layers
+### Layers
 
 **What happens when two marks overlap?** Imagine a red stroke crossing an earlier blue one. A thin red stroke lets blue show through. A thick one can cover it. This setting controls how much color builds up and which details remain visible.
 
@@ -266,7 +278,7 @@ The [same solo recording](web/assets/Happy_Birthday_Vox-Picta.m4a) produced the 
 | `balanced` | As the page fills up, each new stroke covers less of the earlier ones. Colors from several passes remain visible together. |
 | `recent` | Gives later strokes more influence than `balanced` in a dense painting. The last red pass is easier to pick out. |
 
-#### Whisper
+### Whisper
 
 **What happens when the voice loses its pitch?** A breathy sung note can still have a detectable pitch and a color. A whisper may have no stable pitch at all. Try singing a vowel and gradually turning it into a whisper.
 
@@ -281,13 +293,15 @@ The [same solo recording](web/assets/Happy_Birthday_Vox-Picta.m4a) produced the 
 
 <p align="right"><a href="#top">↑ Back to Top</a></p>
 
+---
+
 <a name="optional-vocal-source-separation"></a>
 
-### Optional Vocal Source Separation
+## 🎙️ Optional Vocal Source Separation
 
 **Local CLI only · Experimental · Off by default.** The `--split` option uses [Deezer’s Spleeter](https://github.com/deezer/spleeter) to estimate a vocal track before painting. Separation is unavailable in both the hosted app and locally served browser builds.
 
-#### Happy Birthday, three ways
+### Happy Birthday, three ways
 
 [🎙️ Listen to the original solo vocal (M4A)](web/assets/Happy_Birthday_Vox-Picta.m4a)  
 [🎧 Listen with accompaniment (WAV, 23 s)](docs/audio/happy-birthday-mix.wav)
@@ -301,7 +315,7 @@ We mixed the creator’s *Happy Birthday* vocal with chords and percussion synth
 
 The original solo recording produced 23 marks. Separation can also take away breath, rasp, or the fragile end of a note. In a separate test, a soft, breathy synthetic voice left 11 marks before separation and none afterward.
 
-#### Set up the separation worker
+### Set up the separation worker
 
 **Always run the CLI from `voxpicta`, even when separation is enabled.** After the one-time environment and model setup below, run these commands from the repository root.
 
@@ -334,7 +348,7 @@ conda run -n vox-spleeter python -I -c 'from spleeter.audio import STFTBackend; 
 
 </details>
 
-#### Install the model once
+### Install the model once
 
 **The pretrained weights are not bundled with Vox Picta.** If you already have the model, copy its `2stems` directory into `pretrained_models/` at the repository root. The CLI locates this directory from the installed source file, independent of the working directory.
 
@@ -372,7 +386,7 @@ Check that `pretrained_models/2stems/` directly contains `checkpoint`, `model.in
 
 **Optional overrides.** If set, `VOX_SPLEETER_PYTHON` selects an absolute path to a trusted Python executable and bypasses Conda discovery. `VOX_SPLEETER_MODELS` selects the parent of `2stems/`. Each setting overrides only its own default. If an override is invalid, correct it or unset it to restore automatic lookup.
 
-#### If Spleeter fails to start
+### If Spleeter fails to start
 
 The CLI reports the problem in the terminal and exits before microphone recording begins.
 
@@ -382,11 +396,11 @@ The CLI reports the problem in the terminal and exits before microphone recordin
 
 Spleeter is released under the [MIT License](https://github.com/deezer/spleeter/blob/master/LICENSE). The authors describe the code and pretrained weights as MIT-licensed in the [Distribution section of their paper](https://joss.theoj.org/papers/10.21105/joss.02154.pdf#page=3). Rights to the music and recordings remain separate.
 
-#### Reproduce the three paintings
+### Reproduce the three paintings
 
 After [setting up Spleeter](#set-up-the-separation-worker), choose either method below. Both use the [same recording with accompaniment](docs/audio/happy-birthday-mix.wav).
 
-##### Using YAML
+#### Using YAML
 
 Start with the [example settings](config/cli_config_example.yaml). Edit these fields in `config/cli_config.yaml` and keep the painting settings unchanged.
 
@@ -413,7 +427,7 @@ python src/vox_picta/cli.py --config config/cli_config.yaml
 
 Setting `underpaint: true` automatically enables separation even if `vocal_split` is false.
 
-##### Using command-line arguments
+#### Using command-line arguments
 
 From the repository root with the `voxpicta` environment active, run these three commands.
 
@@ -426,7 +440,7 @@ vox-picta --whisper --split-underpaint "$take" outputs/underpainting.png
 
 The switches are independent. `--split` changes the signal that enters analysis. `--whisper` changes how the engine listens and paints. It cannot restore breath that separation has already removed.
 
-#### Paint the accompaniment beneath the voice
+### Paint the accompaniment beneath the voice
 
 The worker processes overlapping 44.1 kHz stereo windows and crossfades their vocal estimates before feeding mono blocks to the shared analyzer. When recording with either separation mode, the CLI stores the recording in a temporary file and starts separation after capture ends. Allow disk space for the recording.
 
@@ -436,7 +450,7 @@ A thin outer wash spreads from each pigment pool into the surrounding paper. Whe
 
 Only the vocal stem drives the brush. A recording with no detected voice can still produce a wash. Separation artifacts can tint the ground, even in an unaccompanied performance. The CLI saves no separate audio tracks.
 
-#### Measured cost of a five-minute painting
+### Measured cost of a five-minute painting
 
 <details>
 <summary>View desktop benchmark and measurement conditions</summary>
@@ -453,6 +467,12 @@ Timing starts at CLI entry after the main Python imports and ends after saving t
 </details>
 
 <p align="right"><a href="#top">↑ Back to Top</a></p>
+
+---
+
+<a name="development-and-validation"></a>
+
+## 🧪 Development and Validation
 
 ### Run tests
 
@@ -481,6 +501,14 @@ tail can continue without qualifying as a new onset. The synthetic
 vowel-to-whisper regression requires identical event boundaries, drawing
 commands and PNG bytes for offline, single-push and split-push analysis.
 
+<p align="right"><a href="#top">↑ Back to Top</a></p>
+
+---
+
+<a name="browser-edition"></a>
+
+## 🌐 Browser Edition
+
 ### Build and preview the browser edition
 
 <details>
@@ -504,12 +532,92 @@ For a local inspection of the vocal events and their brush commands, build the s
 
 ```sh
 conda run -n voxpicta python scripts/build_pages.py --preview
+
 conda run --no-capture-output -n voxpicta python -m http.server 8001 --bind 127.0.0.1 --directory build/preview
 ```
 
-With both builds available, Node.js, Playwright and Google Chrome installed, run `node tests/browser.cjs` from the repository root. The test serves local files in memory and blocks external requests.
-
 Open [the inspector with browser painting settings](http://127.0.0.1:8001/?debug&whisper=1). In the CLI, add `--debug-json outputs/trace.json` to write a new trace file alongside a painting.
+
+</details>
+
+### Browser regression testing
+
+<details>
+<summary>Set up the browser testing environment and run regression tests</summary>
+
+The browser regression tests use a dedicated Conda environment to keep Node.js and Playwright separate from the Python development environment.
+
+#### Set up the testing environment
+
+From the repository root, create the environment and install Playwright.
+
+```sh
+conda env create -f environment-browser.yml
+conda activate voxpicta-browser
+
+npm install -g --prefix "$CONDA_PREFIX" playwright@1.66.1
+```
+
+Google Chrome must be installed separately.
+
+Set `NODE_PATH` in each new shell before running the tests.
+
+```sh
+export NODE_PATH="$(npm root -g)"
+```
+
+Verify the installed tools.
+
+```sh
+node --version
+npm --version
+playwright --version
+```
+
+#### Build and run the tests
+
+Build both the release and developer preview editions.
+
+```sh
+conda run -n voxpicta python scripts/build_pages.py
+conda run -n voxpicta python scripts/build_pages.py --preview
+```
+
+With `voxpicta-browser` activated, run the browser regression tests from the repository root.
+
+```sh
+node tests/browser.cjs
+```
+
+The test script serves local files through Playwright request interception and blocks external requests. No separate HTTP server is required.
+
+The tests cover artwork generation, deterministic rendering, simulated microphone input, silence and noise handling, painting settings, gallery presentation, and public and developer preview behavior.
+
+#### Test artifacts
+
+The generated test artifacts are saved in `studio/browser/pages/`.
+
+| File type | Contents |
+| --- | --- |
+| WAV | Synthetic audio fixtures |
+| PNG | Generated artworks and UI screenshots |
+| JSON | Acoustic analysis results and painting commands from the developer inspector |
+
+Existing files with the same names are overwritten on subsequent test runs.
+
+#### Clean environment verification
+
+The development and browser testing environments were successfully reconstructed and verified on December 25, 2026.
+
+| Component | Version / Result |
+| --- | --- |
+| Python | 3.13 |
+| Sonivestigia | 0.2.0 |
+| Python regression tests | 157/157 passed |
+| Node.js | 24.24.0 |
+| npm | 11.21.3 |
+| Playwright | 1.66.1 |
+| Browser regression tests | Passed |
 
 </details>
 

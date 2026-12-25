@@ -1,0 +1,6 @@
+name: voxpicta-browser
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - nodejs=24
