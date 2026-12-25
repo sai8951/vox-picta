@@ -63,7 +63,7 @@ window.voxPictaLanguage = (() => {
       silentLabel: "人の声が聴こえない",
       editTitle: "作品名を編集（拡張子を除く）",
       saveShare: "保存 / シェア",
-      namedSave: "クリックで作品名を付けて保存",
+      namedSave: "クリックで作品を保存",
       closeShare: "閉じる",
       sharePreview: "作品名入りのシェア用PNG",
       preparing: "作品名入りのPNGを準備中…",
