@@ -188,7 +188,7 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
 .choose:not([aria-disabled="true"]):hover { background: #183d30; }
 .choose[aria-disabled="true"] { cursor: wait; background: #567065; }
 .input-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.input-actions .button { padding-inline: 12px; }
+.input-actions .button { padding-inline: 12px; gap: 4px; }
 .record-mic {
   border-color: #9aa99a;
   background: transparent;
