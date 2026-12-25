@@ -199,7 +199,7 @@ html[lang="en"] h1 { letter-spacing: -0.045em; }
 /* Size the button to the wider localized label, even while showing Cancel. */
 .mic-labels { display: grid; place-items: center; }
 .mic-labels > span { grid-area: 1 / 1; }
-.mic-labels > [aria-hidden] { visibility: hidden; }
+.mic-labels > [aria-hidden] { display: none; }
 .record-dot {
   flex: none;
   width: 8px;
