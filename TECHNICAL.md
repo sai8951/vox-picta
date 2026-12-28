@@ -301,6 +301,12 @@ The [same solo recording](web/assets/Happy_Birthday_Vox-Picta.m4a) produced the 
 
 **Local CLI only · Experimental · Off by default.** The `--split` option uses [Deezer’s Spleeter](https://github.com/deezer/spleeter) to estimate a vocal track before painting. Separation is unavailable in both the hosted app and locally served browser builds.
 
+### Spleeter and Sonivestigia Mono
+
+Vox Picta demonstrates how [Sonivestigia Mono](https://github.com/sai8951/sonivestigia#mono) can work with an external source separation model. Spleeter estimates the vocal track first; Vox Picta passes the decoded mono PCM of that track and its sample rate to Sonivestigia Mono for acoustic feature and vocal event analysis. Vox Picta then maps the analysis to painting gestures.
+
+Spleeter is an optional upstream step, not a Sonivestigia dependency. The two tools run in separate Python environments, and Sonivestigia's acoustic analysis itself requires only NumPy. The same architecture can be used in other applications that need to analyze a dominant voice in a mixed recording. Separation artifacts and overlapping voices may still affect the analysis.
+
 ### Happy Birthday, three ways
 
 [🎙️ Listen to the original solo vocal (M4A)](web/assets/Happy_Birthday_Vox-Picta.m4a)  
