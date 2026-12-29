@@ -49,10 +49,10 @@ if __name__ == '__main__':
     cfg = {
         'audio_path': '/Users/sai8951/Desktop/sonivestigia_project/vox-picta/ad/Vox-Picta_debut.MP4',
         'image_path': '/Users/sai8951/Desktop/sonivestigia_project/vox-picta/ad/Vox-Picta_debut_with-caption.png',
-        'output_path': '/Users/sai8951/Desktop/sonivestigia_project/vox-picta/ad/Vox-Picta_debut_ad.mp4',
+        'output_path': '/Users/sai8951/Desktop/sonivestigia_project/vox-picta/ad/Vox-Picta_debut_ad_16x9.mp4',
 
         'width': 1600,
-        'height': 1046,
+        'height': 900,
         'fps': 30,
         'crf': 18,
         'preset': 'fast',
@@ -63,7 +63,7 @@ if __name__ == '__main__':
         'background_color': '#F5F2ED',
         'padding': 80,
 
-        'subtitle_path': '/Users/sai8951/Desktop/sonivestigia_project/vox-picta/ad/Vox-Picta_debut.srt',
+        'subtitle_path': '/Users/sai8951/Desktop/sonivestigia_project/vox-picta/ad/Vox-Picta_debut.srt',  # Optional SRT file for subtitles
         'subtitle_font': 'Georgia',
         'subtitle_font_size': 48,
         'subtitle_color': '#333333',

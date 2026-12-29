@@ -2,6 +2,8 @@
 
 # 🎨 Vox Picta
 
+Part of the [Sonivestigia Project](https://sai8951.github.io/sonivestigia-project/).
+
 **Turn your voice into art.**
 
 🎤 Voice → 🧠 Acoustic Intelligence → 🎨 Painting → 🤖 Robotics → 🖌️ Nihonga
