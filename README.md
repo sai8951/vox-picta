@@ -35,12 +35,12 @@ The ultimate goal is to transform a fleeting human voice into a physical Japanes
 **A voice may fade, but a painting can remain.**
 
 - Sing a birthday song for someone you love.
-- Record a congratulatory message for a wedding or an anniversary.
+- Say a few words of congratulations for a wedding or an anniversary.
 - Turn a personal song or a heartfelt message into a painting.
 
 Why not print and frame the artwork as a one-of-a-kind gift?
 
-All audio processing and image generation take place on your device. Vox Picta never uploads your recordings or artwork, so even your most personal songs and messages can become paintings in privacy.
+All audio processing and image generation take place on your device. Vox Picta never uploads your audio, video, or artwork, so even your most personal songs and messages can become paintings in privacy.
 
 ---
 
