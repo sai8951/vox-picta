@@ -40,7 +40,8 @@ The ultimate goal is to transform a fleeting human voice into a physical Japanes
 
 Why not print and frame the artwork as a one-of-a-kind gift?
 
-All audio processing and image generation take place on your device. Vox Picta never uploads your audio, video, or artwork, so even your most personal songs and messages can become paintings in privacy.
+All audio processing and image generation take place on your device.  
+Vox Picta **never uploads** your audio, video, or artwork, so even your most personal songs and messages can become paintings in privacy.
 
 ---
 
@@ -106,8 +107,16 @@ Audio processing and image generation take place locally on your device.
 - No audio or video uploads.
 - No server-side storage of your recordings.
 - No account required.
+- No usage tracking or analytics.
 - Microphone recordings are processed temporarily in memory.
 - Both PNGs are created on your device. Vox Picta does not upload the artwork or audio. Check the title before sharing a captioned image, especially if it came from a filename.
+
+The painting is not an audio encoding and does not retain the information needed to reconstruct the original recording.
+
+To be honest, I don't want to manage servers, and I don't want the responsibility of holding other people's personal data or the risk of a data breach.  
+That's why I designed Vox Picta to keep your audio, video, and artwork on your own device.  
+The downside? I have no idea who's using it, how often, or what they're creating!  
+I'd love to see your paintings on X (Twitter) with the hashtag #VoxPicta — but only if you feel like sharing them. 🎨
 
 <p align="right"><a href="#top">↑ Back to Top</a></p>
 
