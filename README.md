@@ -83,7 +83,7 @@ No installation required. Open the browser app on your computer or smartphone.
 **Copy post text** copies the current title, site URL, and hashtag on three lines for use in Instagram, Facebook, mixi2, Threads, Bluesky, or another app. **Share on X** opens an editable draft in a new tab with the same text. Attach your saved image yourself. The link opens Vox Picta and does not publish your painting.
 
 ```text
-“Evening light”
+“Happy Birthday to You”
 https://sai8951.github.io/vox-picta/
 #VoxPicta
 ```
