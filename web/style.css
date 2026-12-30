@@ -31,8 +31,11 @@ p, h1, h2, figure { margin: 0; }
   color: var(--muted);
 }
 .site-footer p:first-child {
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   font: italic 15px/1.5 var(--serif);
+}
+.site-footer p:nth-child(2) {
+  margin-bottom: 3px;
 }
 .site-footer a {
   color: inherit;
@@ -117,7 +120,7 @@ p, h1, h2, figure { margin: 0; }
   column-gap: clamp(40px, 6vw, 95px);
   row-gap: clamp(12px, 1.25vw, 18px);
   align-items: start;
-  padding-block: var(--header-clearance) 40px;
+  padding-block: var(--header-clearance) 24px;
 }
 .studio-title { grid-column: 1 / -1; white-space: nowrap; }
 .intro { padding-block-end: 19px; }
