@@ -31,11 +31,11 @@ p, h1, h2, figure { margin: 0; }
   color: var(--muted);
 }
 .site-footer p:first-child {
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   font: italic 15px/1.5 var(--serif);
 }
 .site-footer p:nth-child(2) {
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 .site-footer a {
   color: inherit;
