@@ -29,6 +29,19 @@ Even when two people sing the same song, their paintings can be entirely differe
 
 The ultimate goal is to transform a fleeting human voice into a physical Japanese painting (*Nihonga*, 日本画), created by a robotic painter using traditional materials.
 
+
+## 🎁 Turn a moment into a keepsake
+
+**A voice may fade, but a painting can remain.**
+
+- Sing a birthday song for someone you love.
+- Record a congratulatory message for a wedding or an anniversary.
+- Turn a personal song or a heartfelt message into a painting.
+
+Why not print and frame the artwork as a one-of-a-kind gift?
+
+All audio processing and image generation take place on your device. Vox Picta never uploads your recordings or artwork, so even your most personal songs and messages can become paintings in privacy.
+
 ---
 
 ## 🧭 Explore Vox Picta
